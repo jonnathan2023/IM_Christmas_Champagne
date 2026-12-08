@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Champagne en Navidad</title>
+<meta name="claude:search" content="Presentación interactiva de Navidad sobre el champagne con un paisaje nevado continuo que se recorre de una diapositiva a otra: cielo azul, colinas, bosques de pinos, casitas con humo y Santa brindando. Burbujas doradas que se revientan al pasar el cursor, nieve cayendo y una botella que se descorcha al tocarla.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2a5e;--bg:#0b1a3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1a3a}}
+:root[data-theme="dark"]{--bg:#0b1a3a}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:'Fredoka',system-ui,sans-serif;touch-action:manipulation}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;overflow:clip;color:#fff;user-select:none;-webkit-user-select:none;background:linear-gradient(#4f9ad6,#8cc3ec 70%,#b9dcf4)}
+#c{position:absolute;left:0;top:0}
+#track{position:absolute;left:0;top:0;width:13440px;height:1080px;will-change:transform}
+.slide{position:absolute;top:0;width:1920px;height:1080px;padding:124px 128px 0;box-sizing:border-box;pointer-events:none}
+h1,h2,h3{font-family:'Londrina Solid',Impact,sans-serif;font-weight:900;text-transform:uppercase;margin:0;line-height:1;color:#fff;text-shadow:6px 7px 0 var(--ink);position:relative}
+h1{font-size:170px;width:1664px;text-align:center}
+h2{font-size:130px}
+h3{font-size:56px;color:var(--ink);text-shadow:none}
+p{font-size:40px;margin:14px 0 0;font-weight:600;text-shadow:3px 3px 0 var(--ink);position:relative}
+.k{font-size:40px;letter-spacing:.25em;text-transform:uppercase;margin:0 0 10px}
+.ct h2,.ct .k,.ct p{text-align:center}.rt{margin-left:600px}
+.big{font-size:300px;text-align:center;width:1664px}
+.on h1,.on h2{animation:pop .9s .3s both}.on p{animation:up .8s .5s both}
+.cards{display:flex;gap:36px;margin-top:44px;position:relative}
+.card{flex:1;padding:34px;border-radius:36px;background:#fff;border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.on .card{animation:up .8s .5s both,bob 3.5s ease-in-out 1.5s infinite alternate}
+.on .card:nth-child(2){animation-delay:.7s,1.8s}.on .card:nth-child(3){animation-delay:.9s,2.1s}.on .card:nth-child(4){animation-delay:1.1s,2.4s}
+.card p{font-size:32px;margin:10px 0 0;color:#3a4a7a;text-shadow:none;animation:none!important}
+.ic{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:62px;margin-bottom:16px;border:4px solid var(--ink)}
+.card:nth-child(1) .ic{background:#ff6b6b}.card:nth-child(2) .ic{background:#ffc93c}.card:nth-child(3) .ic{background:#4cc9a8}.card:nth-child(4) .ic{background:#9d8cff}
+.pin{position:absolute}
+.tr{transform-origin:50% 100%;animation:sway 3.5s ease-in-out infinite alternate}
+.wave{transform-origin:48px 130px;animation:wave .7s ease-in-out infinite alternate}
+.bottle{pointer-events:auto;cursor:pointer;animation:float 3s ease-in-out infinite alternate}
+.bottle svg{width:100%;height:100%;display:block}
+.bottle.sh svg{animation:shake .5s}
+.cork{position:absolute;left:42%;top:1%;width:16%;height:4.5%;background:#f1e2b8;border-radius:30% 30% 10% 10%}
+.cork.fly{animation:fly 1.3s ease-in forwards}
+.pill{position:absolute;top:34px;font-size:40px;font-weight:600;background:#fff;color:var(--ink);padding:8px 28px;border-radius:40px;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);z-index:5}
+#hud{right:64px}#hud.hit{animation:hit .25s}
+#hint{left:50%;transform:translateX(-50%);font-size:32px;white-space:nowrap;transition:opacity 1s}
+#nav button{position:absolute;border:0;cursor:pointer;font:inherit;z-index:5}
+.ar{top:490px;width:100px;height:100px;border-radius:50%;background:#fff;border:4px solid var(--ink)!important;color:var(--ink);font-size:64px;line-height:80px;box-shadow:4px 4px 0 var(--ink)}
+#pv{left:24px}#nx{right:24px}
+.dot{bottom:26px;width:20px;height:20px;border-radius:50%;background:#7d9fcf}
+.dot.on{background:#e23b3b;transform:scale(1.5)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}}
+@keyframes bob{to{transform:translateY(-12px)}}
+@keyframes float{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-18px) rotate(2deg)}}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes shake{20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+@keyframes fly{to{transform:translate(520px,-760px) rotate(900deg);opacity:0}}
+@keyframes hit{50%{transform:scale(1.25)}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="track">
+
+<section class="slide ct" id="s-portada" style="left:0">
+<p class="k">Campaña Navidad 2026</p><h1>Champagne: el brindis de la Navidad</h1>
+<i data-s="110,330,1"></i><i data-h="1450,380"></i><i data-t="1180,170,1"></i><i data-t="760,130,0"></i>
+</section>
+
+<section class="slide" id="s-hogar" style="left:1920px">
+<p class="k">Insight 01</p><h2>La Navidad se vive en casa</h2>
+<div class="cards">
+<div class="card"><div class="ic">🏡</div><h3>Hogar</h3><p>La mesa familiar es el escenario</p></div>
+<div class="card"><div class="ic">🎁</div><h3>Regalo</h3><p>Una botella dice «te valoro»</p></div>
+<div class="card"><div class="ic">🥂</div><h3>Brindis</h3><p>La medianoche es el momento clave</p></div>
+</div>
+<i data-h="60,270"></i><i data-t="760,150,0"></i><i data-t="1000,120,1"></i><i data-h="1560,270"></i>
+</section>
+
+<section class="slide ct" id="s-idea" style="left:3840px">
+<p class="k">La gran idea</p><h1>No hay Navidad sin brindar</h1>
+<i data-t="140,200,0"></i><i data-t="400,150,1"></i><i data-s="760,420,1"></i><i data-t="1350,190,1"></i><i data-t="1600,230,0"></i>
+</section>
+
+<section class="slide" id="s-insights" style="left:5760px">
+<p class="k">Insight 02</p><h2>Lo que mueve al consumidor</h2>
+<div class="cards">
+<div class="card"><div class="ic">✨</div><h3>Emoción</h3><p>Se elige por lo que hace sentir</p></div>
+<div class="card"><div class="ic">👑</div><h3>Premium</h3><p>Calidad para ocasiones especiales</p></div>
+<div class="card"><div class="ic">🕛</div><h3>Ritual</h3><p>El brindis de medianoche es sagrado</p></div>
+</div>
+<i data-t="40,170,0"></i><i data-t="230,130,1"></i><i data-h="800,250"></i><i data-t="1680,170,0"></i>
+</section>
+
+<section class="slide" id="s-botella" style="left:7680px">
+<p class="k rt">Producto estrella</p><h2 class="rt">Abre la magia</h2>
+<p class="rt">✦ Edición navideña</p><p class="rt">✦ Estuche de regalo</p><p class="rt">✦ Brindis a medianoche</p>
+<i data-b="130,80,400"></i><i data-t="1350,200,0"></i><i data-t="1560,150,1"></i><i data-s="1660,230,0"></i>
+</section>
+
+<section class="slide" id="s-activa" style="left:9600px">
+<p class="k">Campaña 360</p><h2>Presentes donde se celebra</h2>
+<div class="cards">
+<div class="card"><div class="ic">📱</div><h3>Digital</h3><p>Redes y contenido festivo</p></div>
+<div class="card"><div class="ic">🏬</div><h3>Punto de venta</h3><p>Vitrinas y exhibidores</p></div>
+<div class="card"><div class="ic">🎁</div><h3>Regalos</h3><p>Estuches y ediciones</p></div>
+<div class="card"><div class="ic">🍽️</div><h3>Alianzas</h3><p>Restaurantes y hoteles</p></div>
+</div>
+<i data-h="60,260"></i><i data-t="760,140,1"></i><i data-t="1000,170,0"></i><i data-s="1640,200,0"></i>
+</section>
+
+<section class="slide ct" id="s-salud" style="left:11520px">
+<h1 class="big">¡Salud!</h1><p>Brindemos por una Navidad inolvidable 🥂</p>
+<i data-h="40,340"></i><i data-s="700,280,1"></i><i data-b="1080,80,190"></i><i data-t="1300,150,0"></i><i data-h="1520,340"></i>
+</section>
+
+</div>
+<div id="hud" class="pill">🫧 <span id="n">0</span></div>
+<div id="hint" class="pill">🫧 Pasa el cursor por las burbujas · 🍾 Toca la botella</div>
+<div id="nav"><button class="ar" id="pv" aria-label="Anterior">‹</button><button class="ar" id="nx" aria-label="Siguiente">›</button></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],rnd=(a,b)=>a+Math.random()*(b-a);
+const S=$('#stage'),cv=$('#c'),x=cv.getContext('2d'),TR=$('#track');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);S.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')';S.s=s}
+addEventListener('resize',fit);fit();
+const Pi=(l,w,v)=>`<svg class="pin tr" style="left:${l}px;bottom:70px;width:${w}px;height:${w*1.6}px;animation-delay:-${(l%7)/2}s" viewBox="0 0 100 160" role="img" aria-label="Pino nevado"><path d="M50 0L82 56H66L94 98H72L100 148H0L28 98H6L34 56H18Z" fill="${v==1?'#6fb3a8':'#3f7f73'}"/><path d="M50 0L64 26l-14-6-14 6zM38 64l12-7 12 7-12 14z" fill="#eaf4fd"/><rect x="45" y="146" width="10" height="14" fill="#6b4a2f"/></svg>`;
+const Ho=(l,w)=>`<div class="pin house" style="left:${l}px;bottom:62px;width:${w}px;height:${w*240/220}px"><svg viewBox="0 0 220 240" style="width:100%;height:100%" role="img" aria-label="Casita nevada con chimenea"><rect x="150" y="30" width="26" height="62" fill="#b3261e"/><rect x="145" y="22" width="36" height="14" rx="7" fill="#eaf4fd"/><path d="M30 100h160v122H30z" fill="#b3170f"/><path d="M30 108h10v114H30zM180 108h10v114h-10z" fill="#1e7a3c"/><path d="M40 108h8v114h-8zM172 108h8v114h-8z" fill="#fff"/><path d="M70 222v-60a20 20 0 0 1 40 0v60z" fill="#c9884f"/><ellipse cx="90" cy="168" rx="5" ry="10" fill="#f6e3c4"/><rect x="128" y="150" width="44" height="40" rx="4" fill="#c9884f"/><rect x="134" y="156" width="32" height="28" fill="#ffd966"><animate attributeName="opacity" values="1;.55;1" dur="1.8s" repeatCount="indefinite"/></rect><path d="M8 116c0-34 42-76 102-76s102 42 102 76c-20 12-32-2-52 8s-40 0-60 10-40-4-60-10-32 4-32-8z" fill="#dbe9fb"/><path d="M8 116c20 12 32-2 52 8s40 6 60-2c20 10 40-2 52-8 4 2 0 6 0 6-20 12-32-2-52 8s-40 0-60 10-40-4-60-10-32 4-32-8z" fill="#b6cff3"/><path d="M0 234c20-20 50-14 70-6 30-12 70-12 90 0 20-10 50-8 60 6z" fill="#eaf4fd"/></svg></div>`;
+const Sa=(l,w,g)=>`<svg class="pin" style="left:${l}px;bottom:68px;width:${w}px;height:${w*1.5}px" viewBox="0 0 200 300" role="img" aria-label="Santa Claus"><path d="M58 220h38v62H58zM104 220h38v62h-38z" fill="#d62b2b"/><rect x="52" y="276" width="48" height="16" rx="6" fill="#2b1a1a"/><rect x="100" y="276" width="48" height="16" rx="6" fill="#2b1a1a"/><path d="M38 140c0-34 28-52 62-52s62 18 62 52v88H38z" fill="#e23b3b"/><rect x="38" y="196" width="124" height="22" fill="#241818"/><rect x="92" y="194" width="16" height="26" fill="#ffd23f"/><rect x="36" y="224" width="128" height="14" rx="7" fill="#f6efe6"/><g class="${g?'':'wave'}"><path d="M50 128L22 96" stroke="#e23b3b" stroke-width="26" stroke-linecap="round"/><circle cx="18" cy="90" r="14" fill="#f6efe6"/></g><path d="M150 128l30-28" stroke="#e23b3b" stroke-width="26" stroke-linecap="round"/><circle cx="184" cy="96" r="14" fill="#f6efe6"/>${g?'<path d="M178 30h22l-4 52c-1 8-13 8-14 0z" fill="#ffe9a8" stroke="#fff" stroke-width="3"/><circle cx="189" cy="60" r="3" fill="#fff"><animate attributeName="cy" values="76;38" dur="1.2s" repeatCount="indefinite"/></circle>':''}<ellipse cx="100" cy="118" rx="54" ry="48" fill="#f3e9df"/><ellipse cx="100" cy="84" rx="34" ry="28" fill="#f6c8c0"/><circle cx="87" cy="84" r="4" fill="#222"/><circle cx="113" cy="84" r="4" fill="#222"/><circle cx="78" cy="94" r="6" fill="#ff8a8a" opacity=".7"/><circle cx="122" cy="94" r="6" fill="#ff8a8a" opacity=".7"/><ellipse cx="100" cy="106" rx="24" ry="12" fill="#f3e9df"/><circle cx="100" cy="97" r="6" fill="#f2a5a0"/><path d="M60 72c-2-44 30-64 66-52l16 8c-8 18-10 30-10 44z" fill="#e23b3b"/><rect x="54" y="62" width="94" height="22" rx="11" fill="#f6efe6"/><circle cx="144" cy="26" r="13" fill="#f6efe6"/></svg>`;
+const Bo=(l,b,w)=>`<div class="pin bottle" style="left:${l}px;bottom:${b}px;width:${w}px;height:${w*2}px"><svg viewBox="0 0 200 400" role="img" aria-label="Botella de champagne"><path d="M78 40h44v110c0 25 40 40 40 95v135c0 12-8 20-20 20H58c-12 0-20-8-20-20V245c0-55 40-70 40-95z" fill="#2a8f6a"/><path d="M72 18h56v100H72z" fill="#ffd23f"/><path d="M72 70h56M72 92h56" stroke="#e23b3b" stroke-width="6"/><rect x="54" y="255" width="92" height="96" rx="10" fill="#fff4d6"/><path d="M100 266l6 13h14l-11 9 4 14-13-8-13 8 4-14-11-9h14z" fill="#e23b3b"/><text x="100" y="336" font-size="16" font-weight="700" text-anchor="middle" fill="#7a0f23">NOËL</text><path d="M56 230v120" stroke="#fff" opacity=".35" stroke-width="8"/></svg><div class="cork"></div></div>`;
+$$('[data-t]').forEach(e=>{const a=e.dataset.t.split(',');e.outerHTML=Pi(a[0],a[1],a[2])});
+$$('[data-h]').forEach(e=>{const a=e.dataset.h.split(',');e.outerHTML=Ho(a[0],a[1])});
+$$('[data-s]').forEach(e=>{const a=e.dataset.s.split(',');e.outerHTML=Sa(a[0],a[1],+a[2])});
+$$('[data-b]').forEach(e=>{const a=e.dataset.b.split(',');e.outerHTML=Bo(a[0],a[1],a[2])});
+const sl=$$('.slide'),nav=$('#nav');
+sl.forEach((s,i)=>{const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label','Diapositiva '+(i+1));b.style.left=(960+(i-3)*44-10)+'px';b.onclick=()=>go(i);nav.appendChild(b)});
+const houses=$$('.house').map(h=>({x:h.parentNode.offsetLeft+h.offsetLeft+h.offsetWidth*163/220,y:h.offsetTop+h.offsetHeight*.08}));
+let cur=-1,cam=0,tgt=0;
+function go(i,f){i=Math.max(0,Math.min(sl.length-1,i));if(i===cur&&!f)return;cur=i;tgt=i*1920;if(f)cam=tgt;
+sl.forEach((s,k)=>s.classList.toggle('on',k===i));$$('.dot').forEach((d,k)=>d.classList.toggle('on',k===i));
+const id=sl[i].id.slice(2);if(location.hash.slice(1)!==id)location.hash=id}
+addEventListener('hashchange',()=>{const k=sl.findIndex(s=>s.id==='s-'+location.hash.slice(1));if(k>=0)go(k)});
+$('#nx').onclick=()=>go(cur+1);$('#pv').onclick=()=>go(cur-1);
+addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key))go(cur+1);if(['ArrowLeft','PageUp'].includes(e.key))go(cur-1);if(e.key==='Home')go(0);if(e.key==='End')go(sl.length-1)});
+let sx=null;addEventListener('pointerdown',e=>sx=e.clientX);addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>90)go(cur+(e.clientX<sx?1:-1));sx=null});
+let B=[],F=[],P=[],Sm=[],pops=0,t=0,smt=0;
+const hs=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+function bub(X,Y,R,V){const b={x:X??rnd(0,1920),y:Y??rnd(1100,1300),r:R||rnd(8,34),u:rnd(40,110),p:rnd(0,6.28),w:rnd(.6,1.6),g:Math.random()<.08};b.v=V||b.u;B.push(b)}
+for(let i=0;i<55;i++)bub(undefined,rnd(0,1080));
+for(let i=0;i<150;i++)F.push({x:rnd(0,1920),y:rnd(0,1080),r:rnd(2,8),v:rnd(30,90),p:rnd(0,6.28)});
+function burst(X,Y,n,cols,sp){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(80,sp||420);P.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,l:1,c:cols[i%cols.length],r:rnd(3,8)})}}
+const GOLD=['#fff3a0','#ffd23f','#fff'],PARTY=['#fff3a0','#ffd23f','#fff','#ff7bd0','#4dd2ff','#00ffb0'];
+function addPop(k){pops+=k;$('#n').textContent=pops;const h=$('#hud');h.classList.remove('hit');void h.offsetWidth;h.classList.add('hit');$('#hint').style.opacity=0}
+function popB(i){const b=B[i];burst(b.x,b.y,b.g?26:9,b.g?PARTY:GOLD,b.g?400:220);B.splice(i,1);addPop(b.g?5:1)}
+function pt(e){const r=S.getBoundingClientRect();return{x:(e.clientX-r.left)/S.s,y:(e.clientY-r.top)/S.s}}
+S.addEventListener('pointermove',e=>{const p=pt(e);for(let i=B.length-1;i>=0;i--)if(Math.hypot(B[i].x-p.x,B[i].y-p.y)<B[i].r+6)popB(i)});
+S.addEventListener('click',e=>{const p=pt(e),bt=e.target.closest('.bottle');
+for(let i=B.length-1;i>=0;i--)if(Math.hypot(B[i].x-p.x,B[i].y-p.y)<B[i].r+50)popB(i);
+if(bt&&!bt.dataset.l){bt.dataset.l=1;const nx=bt.parentNode.offsetLeft+bt.offsetLeft+bt.offsetWidth/2-cam,ny=bt.offsetTop+bt.offsetHeight*.02,ck=bt.querySelector('.cork');
+ck.classList.add('fly');bt.classList.add('sh');burst(nx,ny,90,PARTY,700);for(let i=0;i<45;i++)bub(nx+rnd(-50,50),ny+rnd(-20,30),rnd(8,30),rnd(200,420));addPop(10);
+setTimeout(()=>{ck.classList.remove('fly');bt.classList.remove('sh');delete bt.dataset.l},1700)}});
+function hillY(o,X,b,a,w){return b+Math.sin((X+o)/w)*a+Math.sin((X+o)/(w*.37))*a*.4}
+function hill(o,b,a,w,col){x.fillStyle=col;x.beginPath();x.moveTo(0,1080);for(let X=0;X<=1920;X+=24)x.lineTo(X,hillY(o,X,b,a,w));x.lineTo(1920,1080);x.fill()}
+function pine(cx,by,h,col){x.fillStyle=col;const w=h*.5;for(let k=0;k<3;k++){const ty=by-h+k*h*.24,bw=w*(.5+.25*k);x.beginPath();x.moveTo(cx,ty);x.lineTo(cx+bw,ty+h*.42);x.lineTo(cx-bw,ty+h*.42);x.fill()}x.fillRect(cx-h*.04,by-h*.1,h*.08,h*.1)}
+function forest(o,b,a,w,sp,h0,h1,col){const i0=Math.floor(o/sp);for(let i=i0;i<=i0+1920/sp+2;i++){const X=i*sp-o+hs(i)*sp*.6;pine(X,hillY(o,X,b,a,w)+8,h0+hs(i+99)*(h1-h0),col)}}
+let last=performance.now();
+function loop(n){const dt=Math.min(.05,(n-last)/1e3);last=n;t+=dt;cam+=(tgt-cam)*Math.min(1,dt*3.2);TR.style.transform='translateX('+(-cam)+'px)';
+x.clearRect(0,0,1920,1080);
+const o1=cam*.15+t*6,o2=cam*.35+t*3,o3=cam*.6;
+hill(o1,760,40,260,'#a9cfee');forest(o1,760,40,260,70,90,150,'#86b9d2');
+hill(o2,850,34,210,'#cfe5f7');forest(o2,850,34,210,90,130,210,'#4f8f89');
+hill(o3,945,26,170,'#e3effb');
+if(B.length<75&&Math.random()<.25)bub();
+for(let i=B.length-1;i>=0;i--){const b=B[i];b.v+=(b.u-b.v)*dt*.8;b.y-=b.v*dt;b.x+=Math.sin(t*b.w+b.p)*34*dt;if(b.y<-60){B.splice(i,1);continue}
+const g=x.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,b.r*.1,b.x,b.y,b.r);
+if(b.g){g.addColorStop(0,'#fff8c8');g.addColorStop(1,'#ffb300');x.shadowColor='#ffd23f';x.shadowBlur=24}else{g.addColorStop(0,'rgba(255,255,255,.65)');g.addColorStop(.7,'rgba(255,230,150,.28)');g.addColorStop(1,'rgba(255,214,90,.95)')}
+x.fillStyle=g;x.beginPath();x.arc(b.x,b.y,b.r,0,6.3);x.fill();x.shadowBlur=0;
+x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.18,0,6.3);x.fill()}
+x.fillStyle='rgba(255,255,255,.8)';for(const f of F){f.y+=f.v*dt;f.x+=Math.sin(t+f.p)*22*dt;if(f.y>1090){f.y=-10;f.x=rnd(0,1920)}x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fill()}
+smt+=dt;if(smt>.28){smt=0;houses.forEach(h=>{const sx=h.x-cam;if(sx>-300&&sx<2200)Sm.push({x:h.x,y:h.y,r:10,l:1})})}
+for(let i=Sm.length-1;i>=0;i--){const m=Sm[i];m.y-=48*dt;m.x+=(22+Math.sin(t*2+i)*16)*dt;m.r+=15*dt;m.l-=.26*dt;if(m.l<=0){Sm.splice(i,1);continue}x.fillStyle='rgba(255,255,255,'+m.l*.75+')';x.beginPath();x.arc(m.x-cam,m.y,m.r,0,6.3);x.fill()}
+hill(cam,1010,14,90,'#f6faff');hill(cam,1046,8,120,'#d3e6f8');
+for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;p.l-=dt*.9;if(p.l<=0){P.splice(i,1);continue}x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()}x.globalAlpha=1;
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+setTimeout(()=>{$('#hint').style.opacity=0},9000);
+{const k=sl.findIndex(s=>s.id==='s-'+location.hash.slice(1));go(k>=0?k:0,1)}S.addEventListener('scroll',()=>{S.scrollLeft=0;S.scrollTop=0})
+</script>
+</body>
+</html>
