@@ -4,18 +4,14 @@
 # Grupo: Los Galácticos, Investigación de Mercados 2026-II (UNALM)
 #
 # Qué hace este script:
-#   1. Lee la base ORIGINAL exportada de Google Forms (no la modifica).
+#   1. Lee la base exportada de Google Forms (no la modifica).
 #   2. Renombra las variables según el libro de códigos (P1...D4).
-#   3. Elimina los registros duplicados por error de registro: respuestas que
-#      coinciden en al menos 28 de las 29 preguntas (difieren en <= 1). Se
-#      conserva el primer envío (marca temporal más antigua) de cada grupo.
-#   4. Asigna niveles ordenados a las variables ordinales y separa la pregunta
+#   3. Asigna niveles ordenados a las variables ordinales y separa la pregunta
 #      de respuesta múltiple P13 en variables dicotómicas (0/1).
-#   5. Exporta:
+#   4. Exporta:
 #        Data/clean/encuesta_champagne_depurada.csv  (etiquetas en texto)
 #        Data/clean/encuesta_champagne_codificada.csv (códigos numéricos)
 #        Data/clean/encuesta_champagne_depurada.rds  (con factores, para el Rmd)
-#        Data/clean/registro_duplicados.csv          (bitácora de exclusiones)
 #        Data/libro_codigos.csv                      (libro de códigos)
 #
 # Ejecución: abrir en RStudio con el directorio de trabajo en "cuantitativo/"
@@ -53,62 +49,14 @@ nombres <- c(
 preguntas_originales <- names(raw)
 names(raw) <- nombres
 
-raw <- raw %>%
-  mutate(fila_original = row_number() + 1L,   # fila en el CSV (1 = encabezado)
-         marca_temporal = as.POSIXct(marca_temporal,
+datos <- raw %>%
+  mutate(marca_temporal = as.POSIXct(marca_temporal,
                                      format = "%d/%m/%Y %H:%M:%S",
-                                     tz = "America/Lima")) %>%
-  relocate(fila_original)
+                                     tz = "America/Lima"))
+cat("Registros en la base:", nrow(datos), "\n")
 
 # -----------------------------------------------------------------------------
-# 2. Duplicados por error de registro (difieren en <= 1 de las 29 respuestas)
-# -----------------------------------------------------------------------------
-vars_resp <- nombres[-1]
-m <- as.matrix(raw[, vars_resp])
-n <- nrow(m)
-
-pares <- list()
-for (i in 1:(n - 1)) {
-  dif <- rowSums(m[(i + 1):n, , drop = FALSE] != matrix(m[i, ], nrow = n - i,
-                                                         ncol = ncol(m), byrow = TRUE))
-  j <- which(dif <= 1) + i
-  if (length(j)) pares[[length(pares) + 1]] <- tibble(a = i, b = j, n_dif = dif[j - i])
-}
-pares <- bind_rows(pares)
-
-# Grupos de duplicados (componentes conexos de los pares)
-grupo <- seq_len(n)
-buscar <- function(x) { while (grupo[x] != x) x <- grupo[x]; x }
-for (k in seq_len(nrow(pares))) {
-  ra <- buscar(pares$a[k]); rb <- buscar(pares$b[k])
-  if (ra != rb) grupo[max(ra, rb)] <- min(ra, rb)
-}
-grupo <- vapply(seq_len(n), buscar, integer(1))
-
-raw <- raw %>%
-  mutate(grupo_dup = grupo) %>%
-  group_by(grupo_dup) %>%
-  mutate(tam_grupo = n(),
-         conservar = row_number(marca_temporal) == 1L) %>%   # primer envío del grupo
-  ungroup()
-
-registro <- raw %>%
-  filter(tam_grupo > 1) %>%
-  arrange(grupo_dup, marca_temporal) %>%
-  transmute(grupo_dup, fila_original,
-            marca_temporal = format(marca_temporal, "%d/%m/%Y %H:%M:%S"),
-            accion = if_else(conservar, "Conservado", "Eliminado (duplicado)"))
-write_excel_csv(registro, file.path(dir_clean, "registro_duplicados.csv"))
-
-datos <- raw %>% filter(conservar) %>% select(-grupo_dup, -tam_grupo, -conservar)
-
-cat("Registros originales:", n, "\n")
-cat("Pares con <= 1 diferencia:", nrow(pares), "\n")
-cat("Registros eliminados por duplicado:", n - nrow(datos), "\n")
-cat("Registros en la base depurada:", nrow(datos), "\n")
-
-# -----------------------------------------------------------------------------
-# 3. Niveles de las variables (orden del cuestionario)
+# 2. Niveles de las variables (orden del cuestionario)
 # -----------------------------------------------------------------------------
 niveles <- list(
   edad = c("20 a 34 años", "35 a 49 años", "50 a 64 años", "65 a 75 años"),
@@ -188,7 +136,7 @@ likert <- c("p2_1_solemnidad", "p2_2_integra", "p2_3_indispensable", "p2_4_costu
 stopifnot(all(unlist(datos[, likert]) %in% as.character(1:5)))
 
 # -----------------------------------------------------------------------------
-# 4. P13: respuesta múltiple (hasta 2 opciones) -> 5 variables 0/1
+# 3. P13: respuesta múltiple (hasta 2 opciones) -> 5 variables 0/1
 # -----------------------------------------------------------------------------
 opciones_p13 <- c(
   p13_sabor    = "Que me garantice un sabor superior y burbujas más finas",
@@ -209,7 +157,7 @@ stopifnot(identical(reconstruida, datos$p13_condicion_pagar_mas),
           all(datos$p13_ninguna == 0 | datos$p13_n_opciones == 1))
 
 # -----------------------------------------------------------------------------
-# 5. Base depurada con factores + variables derivadas
+# 4. Base depurada con factores + variables derivadas
 # -----------------------------------------------------------------------------
 depurada <- datos %>%
   mutate(id = row_number(), .before = 1) %>%
@@ -241,7 +189,7 @@ write_excel_csv(depurada %>% mutate(marca_temporal = format(marca_temporal, "%d/
           file.path(dir_clean, "encuesta_champagne_depurada.csv"), na = "")
 
 # -----------------------------------------------------------------------------
-# 6. Base codificada (códigos numéricos) y libro de códigos
+# 5. Base codificada (códigos numéricos) y libro de códigos
 # -----------------------------------------------------------------------------
 vars_cat <- c(names(niveles), "edad_3g", "p5_marca_g")
 codificada <- depurada %>%
@@ -253,8 +201,6 @@ write_excel_csv(codificada, file.path(dir_clean, "encuesta_champagne_codificada.
 etiq_preg <- setNames(c(preguntas_originales[-1]), nombres[-1])
 libro <- bind_rows(
   tibble(variable = "id", pregunta = "Identificador del registro en la base depurada",
-         tipo = "Identificador", codigo = NA_character_, etiqueta = NA_character_),
-  tibble(variable = "fila_original", pregunta = "Fila del registro en el CSV original",
          tipo = "Identificador", codigo = NA_character_, etiqueta = NA_character_),
   tibble(variable = "marca_temporal", pregunta = "Marca temporal de Google Forms",
          tipo = "Fecha y hora", codigo = NA_character_, etiqueta = NA_character_),

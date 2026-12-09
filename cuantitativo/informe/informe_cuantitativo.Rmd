@@ -735,7 +735,6 @@ Enlace al formulario (cerrado): <https://docs.google.com/forms/d/e/1FAIpQLScqBrZ
 
 ```{r anexo-libro}
 libro <- readr::read_csv("Data/libro_codigos.csv", show_col_types = FALSE) |>
-  filter(variable != "fila_original") |>
   group_by(variable) |>
   mutate(pregunta = if_else(row_number() == 1, str_trunc(pregunta, 90), ""),
          tipo = if_else(row_number() == 1, tipo, "")) |> ungroup() |>
