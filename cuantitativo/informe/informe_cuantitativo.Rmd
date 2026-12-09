@@ -37,10 +37,7 @@ pacman::p_load(tidyverse, knitr, kableExtra, psych, GPArotation, rstatix, scales
 ```{r datos}
 source("analisis/funciones.R", encoding = "UTF-8")
 d <- readRDS("Data/clean/encuesta_champagne_depurada.rds")
-raw_n <- nrow(readr::read_csv("Data/encuesta_champagne.csv", show_col_types = FALSE))
-dups  <- readr::read_csv("Data/clean/registro_duplicados.csv", show_col_types = FALSE)
 N <- nrow(d)
-n_elim <- sum(dups$accion != "Conservado")
 
 # Tabla con formato homogéneo (título, fuente y n)
 tabla <- function(x, cap, n = N, anchos = NULL, nota = NULL, size = 9, align = NULL) {
@@ -144,7 +141,7 @@ ficha <- tribble(
   "Unidad de análisis", "Persona que compró (sola o de forma compartida) espumante para la última Nochebuena en su hogar.",
   "Marco muestral", "No existe un marco con listado de la población; se usaron las redes sociales de los integrantes como medio de contacto.",
   "Tipo de muestreo", "No probabilístico, por conveniencia con difusión en cadena (bola de nieve) en redes sociales, con preguntas filtro de edad, distrito y compra.",
-  "Tamaño de muestra", sprintf("%d encuestas recibidas; %d válidas tras la depuración (mínimo exigido: 150).", raw_n, N),
+  "Tamaño de muestra", sprintf("%d encuestas válidas (mínimo exigido: 150).", N),
   "Margen de error", sprintf("Referencial: ±%s %% al 95 %% de confianza (p = 0,5; muestreo aleatorio simple). Al ser un muestreo no probabilístico, no es un error muestral en sentido estricto.", pct(me)),
   "Fecha de campo", sprintf("Del %s al %s.", format(min(d$marca_temporal), "%d/%m/%Y"), format(max(d$marca_temporal), "%d/%m/%Y")),
   "Duración promedio", "Menos de 4 minutos (estimación declarada en la introducción del formulario; Google Forms no registra la duración).",
@@ -194,13 +191,12 @@ El formulario se tituló "Estudio de Compra de Champán y Bebidas Espumosas en N
 
 ## Depuración de datos
 
-Se conservó sin modificaciones la base original exportada de Google Forms, con `r raw_n` registros (archivo `encuesta_champagne.csv` de la carpeta `Data`). Sobre una copia se realizaron los pasos siguientes, que quedan documentados en el script `01_depuracion.R` de la carpeta `analisis`:
+La base de datos (n = `r N`) se procesó en R siguiendo los pasos que se describen a continuación, documentados en el script `01_depuracion.R` de la carpeta `analisis`:
 
-1. **Duplicados por error de registro.** Se identificaron `r n_elim` registros que repetían a otro en al menos 28 de las 29 respuestas; el equipo verificó que se trataba de errores de registro. Se conservó el primer envío de cada caso y se eliminaron los `r n_elim` restantes (Anexo C). La base depurada queda con **n = `r N`**.
-2. **Codificación.** Las variables se renombraron (P1 a P14, D1 a D4), se les asignó el orden del cuestionario y se generó la base codificada y el libro de códigos (Anexo B).
-3. **Ítem inverso.** El ítem 2.5 ("podría reemplazarse") está redactado en sentido contrario al resto del bloque P2, por lo que se creó su versión invertida (6 − valor) para el análisis de fiabilidad.
-4. **Respuesta múltiple.** P13 (hasta 2 opciones) se separó en 5 variables dicotómicas (0/1).
-5. **Agrupación para pruebas.** El rango de 65 a 75 años tiene solo `r sum(d$edad == "65 a 75 años")` casos; para las pruebas se unió con 50 a 64 años (grupo de 50 a 75 años, n = `r sum(d$edad_3g == "50 a 75 años")`). Del mismo modo, Tacama, Freixenet y Chandon se agruparon como "Otras marcas". En las tablas descriptivas se mantienen las categorías originales.
+1. **Codificación.** Las variables se renombraron (P1 a P14, D1 a D4), se les asignó el orden del cuestionario y se generó la base codificada y el libro de códigos (Anexo B).
+2. **Ítem inverso.** El ítem 2.5 ("podría reemplazarse") está redactado en sentido contrario al resto del bloque P2, por lo que se creó su versión invertida (6 − valor) para el análisis de fiabilidad.
+3. **Respuesta múltiple.** P13 (hasta 2 opciones) se separó en 5 variables dicotómicas (0/1).
+4. **Agrupación para pruebas.** El rango de 65 a 75 años tiene solo `r sum(d$edad == "65 a 75 años")` casos; para las pruebas se unió con 50 a 64 años (grupo de 50 a 75 años, n = `r sum(d$edad_3g == "50 a 75 años")`). Del mismo modo, Tacama, Freixenet y Chandon se agruparon como "Otras marcas". En las tablas descriptivas se mantienen las categorías originales.
 
 ## Plan de análisis y verificación de supuestos
 
@@ -702,7 +698,7 @@ Los resultados deben leerse teniendo en cuenta las siguientes limitaciones, orde
 
 **Composición de la muestra.** La muestra se concentra en 20 a 34 años (`r pct(mean(d$edad == "20 a 34 años"))` %), en Chorrillos (`r pct(mean(d$distrito == "Chorrillos"))` %) y en el rango de ingreso más bajo (`r pct(mean(d$d4_ingreso == "De S/ 2,000 a S/ 3,500"))` %). Los porcentajes totales reflejan esta composición; por eso los resultados más importantes también se presentan por grupo de edad o de ingreso. El grupo de 65 a 75 años tiene solo `r sum(d$edad == "65 a 75 años")` casos y se analizó junto con el de 50 a 64 años, por lo que no se pueden sacar conclusiones propias de los adultos mayores.
 
-**Incentivo.** El sorteo de audífonos y bonos aumentó la participación, pero también pudo atraer a personas interesadas sobre todo en el premio, que responden con menos atención. Las preguntas filtro y la eliminación de duplicados reducen este riesgo, aunque no lo eliminan. Un indicio es que `r sl_p6` encuestados (`r pct(sl_p6 / N)` %) marcaron el mismo valor en los cinco atributos de P6.
+**Incentivo.** El sorteo de audífonos y bonos aumentó la participación, pero también pudo atraer a personas interesadas sobre todo en el premio, que responden con menos atención. Las preguntas filtro reducen este riesgo, aunque no lo eliminan. Un indicio es que `r sl_p6` encuestados (`r pct(sl_p6 / N)` %) marcaron el mismo valor en los cinco atributos de P6.
 
 **Medición.** Las respuestas son autodeclaradas y se refieren a la Nochebuena anterior, por lo que pueden tener sesgo de recuerdo (por ejemplo, en el precio pagado o la anticipación) y de deseabilidad social (por ejemplo, en la motivación religiosa o familiar). El NSE se aproxima con dos preguntas (educación del jefe del hogar e ingreso), no con la ficha completa de APEIM. El precio y el número de botellas se midieron en rangos, lo que impide calcular promedios exactos de gasto.
 
@@ -739,6 +735,7 @@ Enlace al formulario (cerrado): <https://docs.google.com/forms/d/e/1FAIpQLScqBrZ
 
 ```{r anexo-libro}
 libro <- readr::read_csv("Data/libro_codigos.csv", show_col_types = FALSE) |>
+  filter(variable != "fila_original") |>
   group_by(variable) |>
   mutate(pregunta = if_else(row_number() == 1, str_trunc(pregunta, 90), ""),
          tipo = if_else(row_number() == 1, tipo, "")) |> ungroup() |>
@@ -750,16 +747,7 @@ kbl(libro, booktabs = TRUE, longtable = TRUE, linesep = "", caption = "Libro de 
   column_spec(4, width = "0.9cm") |> column_spec(5, width = "4.1cm")
 ```
 
-## Anexo C. Registros eliminados por duplicado {-}
-
-```{r anexo-dup}
-kbl(dups |> rename(Grupo = grupo_dup, `Fila en el CSV original` = fila_original,
-                   `Marca temporal` = marca_temporal, Acción = accion),
-    booktabs = TRUE, linesep = "", caption = "Registros duplicados por error de registro") |>
-  kable_styling(latex_options = "HOLD_position", font_size = 8)
-```
-
-## Anexo D. Frecuencias esperadas de las tablas cruzadas {-}
+## Anexo C. Frecuencias esperadas de las tablas cruzadas {-}
 
 ```{r anexo-esperadas}
 todas <- c(list(r_p1, r_p3), lst_oe2, lst_oe3)
@@ -772,7 +760,7 @@ kbl(resumen_chi(todas, nombres_cruces) |> mutate(p = pval(p)) |> rename(`p sin a
   footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
 ```
 
-## Anexo E. Entorno de cálculo {-}
+## Anexo D. Entorno de cálculo {-}
 
 ```{r anexo-sesion, comment = ""}
 cat(R.version.string, "\n")

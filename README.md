@@ -48,8 +48,7 @@ IM_Christmas_Champagne/
     │   ├── libro_codigos.csv
     │   └── clean/
     │       ├── encuesta_champagne_depurada.csv / .rds
-    │       ├── encuesta_champagne_codificada.csv
-    │       └── registro_duplicados.csv
+    │       └── encuesta_champagne_codificada.csv
     ├── analisis/
     │   ├── 01_depuracion.R                   # depuración y codificación
     │   └── funciones.R                       # funciones de tablas, gráficos y pruebas
@@ -86,7 +85,7 @@ Estudio exploratorio realizado en octubre de 2026 (modalidad virtual) con **17 p
 Etapa orientada a dimensionar y validar estadísticamente los hallazgos cualitativos.
 
 * **Trabajo de campo:** encuesta online autoadministrada en Google Forms ("Estudio de Compra de Champán y Bebidas Espumosas en Nochebuena"), difundida por los integrantes en redes sociales del 24 al 30 de noviembre de 2026. Muestreo no probabilístico por conveniencia y bola de nieve. Instrumento aprobado por la docente.
-* **Datos (`Data/`):** se recibieron 294 respuestas; se eliminaron 15 duplicados por error de registro y quedaron **279 encuestas válidas**. La base original se conserva sin cambios y la depurada, la codificada y el libro de códigos se generan con `analisis/01_depuracion.R`.
+* **Datos (`Data/`):** **279 encuestas válidas**. La base depurada, la codificada y el libro de códigos se generan con `analisis/01_depuracion.R`.
 * **Análisis (`informe/informe_cuantitativo.Rmd`):** EDA (calidad de datos, perfil, distribución de ítems Likert, correlaciones y fiabilidad) y pruebas según el tipo de variable: chi-cuadrado o Fisher por Monte Carlo, Kruskal-Wallis con Dunn, Friedman con Wilcoxon pareado, tau-b de Kendall, Q de Cochran con McNemar, con corrección de Holm y tamaños del efecto.
 * **Entregables:** informe en PDF (`informe/`) y presentación (`presentacion/`, pendiente).
 
