@@ -1,0 +1,19 @@
+% =============================================================================
+% portada.tex: carátula del informe (documento compilable por sí solo).
+% Compilar con pdfLaTeX:  pdflatex portada.tex
+% logo.png debe estar en la misma carpeta que este archivo (cuantitativo/informe/).
+% Los datos de la carátula se editan en portada_body.tex.
+% =============================================================================
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}                  % Latin Modern (Computer Modern escalable)
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[margin=2.5cm]{geometry}   % márgenes de 2.5 cm
+
+\begin{document}
+\input{portada_body.tex}
+\end{document}

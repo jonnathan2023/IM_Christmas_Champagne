@@ -4,10 +4,11 @@ Proyecto del curso de **Investigación de Mercados (2026-II)** de la **Universid
 
 * **Docente:** Mg. Viernes Rosazza
 * **Integrantes:**
-  * Luis Huamayalli
-  * Jonnathan Pedraza
-  * Brian Tay
-  * Leonardo Ccorahua
+  * Luis Alberto Huamayalli Soto
+  * Jonnathan Jesús Pedraza Laboriano
+  * Brian Eduardo Tay Saccaco
+  * Leonardo Ccorahua Madera
+* **Grupo:** Los Galácticos
 
 ---
 
@@ -16,7 +17,7 @@ Proyecto del curso de **Investigación de Mercados (2026-II)** de la **Universid
 | Etapa | Estado | Descripción breve |
 | :--- | :--- | :--- |
 | **1. Investigación Cualitativa** | Completada | Trabajo de campo (3 focus groups y 4 entrevistas), transcripciones limpias, análisis de texto en R, informe parcial y presentación final. |
-| **2. Investigación Cuantitativa** | En desarrollo | Cuestionario estructurado y base de datos recopilada disponibles; procesamiento estadístico y presentación en curso. |
+| **2. Investigación Cuantitativa** | En desarrollo | Encuesta online (n = 279 válidas), base depurada y codificada, libro de códigos, informe en R Markdown con EDA y pruebas estadísticas. Pendiente: presentación final. |
 
 ---
 
@@ -40,9 +41,24 @@ IM_Christmas_Champagne/
 │   └── Trabajo_parcial_informe.docx
 │
 └── cuantitativo/
+    ├── Indicaciones de Investigación Cuantitativa.md
     ├── Data/
-    │   ├── Champagne_Cuestionario.docx
-    │   └── encuesta_champagne.csv
+    │   ├── Champagne_Cuestionario.docx       # cuestionario aplicado (Google Forms)
+    │   ├── encuesta_champagne.csv            # base ORIGINAL (sin modificar)
+    │   ├── libro_codigos.csv
+    │   └── clean/
+    │       ├── encuesta_champagne_depurada.csv / .rds
+    │       ├── encuesta_champagne_codificada.csv
+    │       └── registro_duplicados.csv
+    ├── analisis/
+    │   ├── 01_depuracion.R                   # depuración y codificación
+    │   └── funciones.R                       # funciones de tablas, gráficos y pruebas
+    ├── informe/
+    │   ├── informe_cuantitativo.Rmd          # informe final (salida PDF)
+    │   ├── informe_cuantitativo.pdf
+    │   ├── portada.tex / portada_body.tex    # carátula en LaTeX
+    │   ├── preambulo.tex
+    │   └── logo.png
     └── presentacion/
         └── presentacion_cuanti.html
 ```
@@ -69,15 +85,15 @@ Estudio exploratorio realizado en octubre de 2026 (modalidad virtual) con **17 p
 
 Etapa orientada a dimensionar y validar estadísticamente los hallazgos cualitativos.
 
-* **Instrumento y datos (`Data/`):**
-  * `Champagne_Cuestionario.docx`: instrumento de recolección aplicado.
-  * `encuesta_champagne.csv`: base de datos con las respuestas recopiladas.
-* **Entregables (`presentacion/`):**
-  * `presentacion_cuanti.html`: presentación en desarrollo (pendiente de incorporar el análisis estadístico final).
+* **Trabajo de campo:** encuesta online autoadministrada en Google Forms ("Estudio de Compra de Champán y Bebidas Espumosas en Nochebuena"), difundida por los integrantes en redes sociales del 24 al 30 de noviembre de 2026. Muestreo no probabilístico por conveniencia y bola de nieve. Instrumento aprobado por la docente.
+* **Datos (`Data/`):** se recibieron 294 respuestas; se eliminaron 15 duplicados por error de registro y quedaron **279 encuestas válidas**. La base original se conserva sin cambios y la depurada, la codificada y el libro de códigos se generan con `analisis/01_depuracion.R`.
+* **Análisis (`informe/informe_cuantitativo.Rmd`):** EDA (calidad de datos, perfil, distribución de ítems Likert, correlaciones y fiabilidad) y pruebas según el tipo de variable: chi-cuadrado o Fisher por Monte Carlo, Kruskal-Wallis con Dunn, Friedman con Wilcoxon pareado, tau-b de Kendall, Q de Cochran con McNemar, con corrección de Holm y tamaños del efecto.
+* **Entregables:** informe en PDF (`informe/`) y presentación (`presentacion/`, pendiente).
 
 ---
 
 ## Cómo usar este repositorio
 
 * **Ejecutar el análisis de texto (R):** abrir `cualitativo/text_mining/text_mining_sentiment_analysis.R` en RStudio o ejecutar desde `cualitativo/text_mining/`. El script instala/carga automáticamente los paquetes necesarios mediante `pacman`.
+* **Generar el informe cuantitativo (R):** abrir RStudio con el directorio de trabajo en `cuantitativo/`, ejecutar `analisis/01_depuracion.R` y luego abrir `informe/informe_cuantitativo.Rmd` y presionar **Knit**. Requiere una distribución LaTeX (por ejemplo, `tinytex::install_tinytex()`).
 * **Ver presentaciones:** abrir cualquiera de los archivos `.html` directamente en un navegador web moderno.
