@@ -1,0 +1,769 @@
+---
+output:
+  pdf_document:
+    latex_engine: pdflatex
+    toc: true
+    toc_depth: 2
+    number_sections: true
+    fig_caption: true
+    keep_tex: false
+    includes:
+      in_header: preambulo.tex
+      before_body: portada_body.tex
+lang: es
+fontsize: 11pt
+papersize: a4
+geometry: margin=2.5cm
+linestretch: 1.15
+---
+
+```{r setup, include=FALSE}
+# -----------------------------------------------------------------------------
+# Informe cuantitativo. Compilar con el botón "Knit" de RStudio.
+# Requisitos: R >= 4.2 y una distribución LaTeX (por ejemplo, tinytex::install_tinytex()).
+# Antes de compilar, ejecute una vez analisis/01_depuracion.R para generar la base depurada.
+# -----------------------------------------------------------------------------
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.align = "center", fig.pos = "H", out.extra = "",
+                      fig.width = 6.5, fig.height = 3.4, dpi = 300)
+knitr::opts_knit$set(root.dir = normalizePath(".."))   # carpeta "cuantitativo/"
+options(knitr.kable.NA = "", OutDec = ",")
+
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(tidyverse, knitr, kableExtra, psych, GPArotation, rstatix, scales)
+
+```
+
+```{r datos}
+source("analisis/funciones.R", encoding = "UTF-8")
+d <- readRDS("Data/clean/encuesta_champagne_depurada.rds")
+N <- nrow(d)
+
+# Tabla con formato homogéneo (título, fuente y n)
+tabla <- function(x, cap, n = N, anchos = NULL, nota = NULL, size = 9, align = NULL) {
+  k <- kbl(x, booktabs = TRUE, caption = cap, linesep = "", escape = TRUE, align = align) |>
+    kable_styling(latex_options = c("HOLD_position"), font_size = size)
+  if (!is.null(anchos)) for (i in seq_along(anchos)) if (!is.na(anchos[i]))
+    k <- column_spec(k, i, width = anchos[i])
+  pie <- c(fuente(n), nota)
+  footnote(k, general = pie, general_title = "", threeparttable = TRUE, escape = TRUE)
+}
+
+# Etiquetas cortas
+lab_p2 <- c(p2_1_solemnidad = "2.1 El descorche y las burbujas dan una solemnidad única",
+            p2_2_integra = "2.2 Es una bebida suave que integra a todos en el brindis",
+            p2_3_indispensable = "2.3 Es indispensable; sin él el brindis no sería igual",
+            p2_4_costumbre = "2.4 Lo servimos por costumbre heredada de la infancia",
+            p2_5_reemplazable = "2.5 Es solo un acompañamiento y podría reemplazarse (ítem inverso)")
+lab_p6 <- c(p6_1_sabor = "6.1 Sabor suave y ligeramente dulce",
+            p6_2_marca = "6.2 Marca reconocida y de confianza",
+            p6_3_precio = "6.3 Precio ajustado al presupuesto",
+            p6_4_garantia = "6.4 Sellos de garantía y registro sanitario",
+            p6_5_empaque = "6.5 Presentación elegante o empaque navideño")
+ley_acuerdo <- c("1 Totalmente en desacuerdo", "2 En desacuerdo", "3 Ni de acuerdo ni en desacuerdo",
+                 "4 De acuerdo", "5 Totalmente de acuerdo")
+ley_import  <- c("1 Nada importante", "2 Poco importante", "3 Moderadamente importante",
+                 "4 Importante", "5 Muy importante")
+
+# Porcentaje de una categoría dentro de una columna de una tabla cruzada
+pcol <- function(r, fila, col) pct(r$tabla[fila, col] / sum(r$tabla[, col]))
+fr <- function(var) tabla_frec(d, var)
+me <- 1.96 * sqrt(0.25 / N)   # margen de error referencial (p = 0,5; 95 %)
+```
+
+\newpage
+
+# Planteamiento
+
+## Problema de investigación
+
+En la fase cualitativa (octubre de 2026; 3 focus groups y 4 entrevistas a profundidad, 17 participantes) se exploró por qué, cómo y dónde los anfitriones de la Zona 8 de Lima compran champán o espumante para la Nochebuena. Esos hallazgos describen tendencias, pero no permiten saber **cuántos** compradores comparten cada percepción ni si las diferencias entre generaciones observadas en las entrevistas se sostienen en un grupo más amplio. La fase cuantitativa busca medir y contrastar esos hallazgos.
+
+**Pregunta de investigación:** ¿cuáles son las percepciones, motivaciones, importancia de los atributos y hábitos de compra que caracterizan la adquisición de champán o bebidas espumosas para Nochebuena entre los compradores de 20 a 75 años, de los NSE B y C, residentes en la Zona 8 de Lima Metropolitana?
+
+## Objetivos
+
+**Objetivo general.** Determinar las percepciones, motivaciones emocionales, importancia de los atributos del producto y hábitos de compra que caracterizan la decisión de adquisición de champán o bebidas espumosas para la celebración de Nochebuena entre los compradores de 20 a 75 años, pertenecientes a los NSE B y C, residentes en la Zona 8 de Lima Metropolitana.
+
+**Objetivos específicos.**
+
+- **OE1.** Medir el nivel de acuerdo respecto a los significados simbólicos, tradiciones familiares y motivaciones emocionales asociadas al consumo de champán o espumantes durante el brindis de Nochebuena según el segmento etario.
+- **OE2.** Evaluar la importancia relativa de los atributos principales del producto (sabor, marca, precio, garantía de autenticidad y empaque festivo) en la decisión de compra.
+- **OE3.** Cuantificar los hábitos de compra de champán o espumantes para Nochebuena, identificando la preferencia de canales de adquisición, la anticipación de compra, el gasto por botella, la cantidad de unidades adquiridas y la elección de bebidas sustitutas.
+
+## Perfil del público objetivo
+
+Hombres y mujeres de 20 a 75 años, de los NSE B y C, residentes en Surquillo, Barranco, Chorrillos o San Juan de Miraflores (Zona 8 de Lima Metropolitana), que compraron (solos o de forma compartida) champán o alguna bebida espumosa para la última cena de Nochebuena en su hogar.
+
+## Síntesis de la fase cualitativa e hipótesis
+
+```{r hipotesis}
+hip <- tribble(
+  ~Código, ~`Hallazgo cualitativo de origen`, ~`Hipótesis a contrastar`, ~Prueba,
+  "H1", "Desacralización del producto en 60 a 75 años: lo ven como acompañamiento sustituible (EP2, EP4).",
+  "El grado de acuerdo con los significados simbólicos (P2) difiere según la edad.", "Kruskal-Wallis",
+  "H2", "Reencuentro familiar transversal; motivo religioso más presente en mayores (EP1, EP3).",
+  "La motivación principal del brindis (P1) está asociada a la edad.", "Chi-cuadrado / Fisher",
+  "H3", "La personificación cambia por edad (abuelo en 20-29; invitado alegre en mayores).",
+  "La personificación del producto (P3) está asociada a la edad.", "Chi-cuadrado / Fisher",
+  "H4", "Sabor suave y confianza (marca y garantía) son los pilares; el empaque pesa poco.",
+  "La importancia de los atributos (P6) difiere; el empaque es el menos importante.", "Friedman + Wilcoxon",
+  "H5", "La garantía sanitaria cobra relevancia desde los 40 años (FG3, EP3).",
+  "La importancia de la garantía (P6.4) es mayor en los grupos de más edad.", "Kruskal-Wallis",
+  "H6", "Hegemonía del supermercado como canal (todos los grupos).",
+  "Más de la mitad compra en supermercados (P8).", "Binomial exacta",
+  "H7", "El gasto por botella se ajusta al presupuesto del hogar.",
+  "El gasto por botella (P12) se asocia positivamente con el ingreso (D4).", "Tau-b de Kendall",
+  "H8", "El vino es el sustituto de consenso (FG1, FG2, FG3, EP3).",
+  "El vino es el sustituto más elegido (P14).", "IC 95 % de Wilson",
+  "H9", "Solo se paga más por calidad comprobable, no por empaque.",
+  "La condición 'sabor superior' supera a 'estuche de lujo' (P13).", "Q de Cochran + McNemar"
+)
+```
+
+```{r hipotesis-print}
+kbl(hip, booktabs = TRUE, caption = "Hipótesis de trabajo derivadas de la fase cualitativa", linesep = "") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "0.9cm") |> column_spec(2, width = "5cm") |>
+  column_spec(3, width = "5cm") |> column_spec(4, width = "2.7cm")
+```
+
+# Metodología y ficha técnica
+
+## Ficha técnica
+
+```{r ficha}
+ficha <- tribble(
+  ~Elemento, ~Detalle,
+  "Enfoque y diseño", "Cuantitativo, concluyente descriptivo, de corte transversal.",
+  "Técnica", "Encuesta estructurada autoadministrada en línea (Google Forms).",
+  "Población objetivo", "Compradores de champán o espumante para Nochebuena, de 20 a 75 años, NSE B y C, residentes en la Zona 8 de Lima Metropolitana.",
+  "Unidad de análisis", "Persona que compró (sola o de forma compartida) espumante para la última Nochebuena en su hogar.",
+  "Marco muestral", "No existe un marco con listado de la población; se usaron las redes sociales de los integrantes como medio de contacto.",
+  "Tipo de muestreo", "No probabilístico, por conveniencia con difusión en cadena (bola de nieve) en redes sociales, con preguntas filtro de edad, distrito y compra.",
+  "Tamaño de muestra", sprintf("%d encuestas válidas (mínimo exigido: 150).", N),
+  "Margen de error", sprintf("Referencial: ±%s %% al 95 %% de confianza (p = 0,5; muestreo aleatorio simple). Al ser un muestreo no probabilístico, no es un error muestral en sentido estricto.", pct(me)),
+  "Fecha de campo", sprintf("Del %s al %s.", format(min(d$marca_temporal), "%d/%m/%Y"), format(max(d$marca_temporal), "%d/%m/%Y")),
+  "Duración promedio", "Menos de 4 minutos (estimación declarada en la introducción del formulario; Google Forms no registra la duración).",
+  "Validación del instrumento", "Instrumento revisado y aprobado por la docente del curso. Por indicación de la docente, y por limitaciones de tiempo, no se aplicó prueba piloto.",
+  "Incentivo", "Sorteo entre los participantes de unos audífonos y de bonos de S/ 10, S/ 15 y S/ 20, anunciado en la introducción del formulario.",
+  "Herramientas de análisis", "R (tidyverse, rstatix, psych, kableExtra) y R Markdown."
+)
+kbl(ficha, booktabs = TRUE, caption = "Ficha técnica del estudio", linesep = "") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 9) |>
+  column_spec(1, width = "3.6cm", bold = TRUE) |> column_spec(2, width = "11cm")
+```
+
+**Criterios de inclusión.** Tener entre 20 y 75 años, residir en uno de los cuatro distritos de la Zona 8 y haber comprado champán o espumante para la última Nochebuena (pregunta filtro F3: el 100 % de los registros respondió "Sí"). La pertenencia al NSE B o C se aproxima con el nivel educativo del jefe del hogar (D3) y el ingreso familiar mensual (D4), cuyas opciones se limitaron a los rangos de los NSE B y C.
+
+## Operacionalización de variables
+
+```{r operacionalizacion}
+oper <- tribble(
+  ~Objetivo, ~Dimensión, ~Indicador, ~Pregunta, ~Escala,
+  "OE1", "Motivación del brindis", "Motivación principal", "P1", "Nominal",
+  "OE1", "Significado simbólico y tradición", "Grado de acuerdo con 5 afirmaciones", "P2.1 a P2.5", "Ordinal (Likert 1-5)",
+  "OE1", "Personalidad del producto", "Perfil con el que se identifica", "P3", "Nominal",
+  "OE2", "Preferencia sensorial", "Perfil de sabor preferido", "P4", "Nominal",
+  "OE2", "Marca", "Marca comprada o preferida", "P5", "Nominal",
+  "OE2", "Importancia de atributos", "Importancia de 5 atributos", "P6.1 a P6.5", "Ordinal (Likert 1-5)",
+  "OE2", "Apertura a la novedad", "Reacción ante una marca nueva", "P7", "Nominal",
+  "OE3", "Canal", "Establecimiento de compra", "P8", "Nominal",
+  "OE3", "Canal", "Razón principal de elección", "P9", "Nominal",
+  "OE3", "Momento de compra", "Anticipación", "P10", "Ordinal",
+  "OE3", "Volumen", "Botellas compradas", "P11", "Ordinal",
+  "OE3", "Gasto", "Precio por botella", "P12", "Ordinal (rangos)",
+  "OE3", "Disposición a pagar más", "Condiciones (hasta 2)", "P13", "Nominal (respuesta múltiple)",
+  "OE3", "Sustitución", "Primer sustituto", "P14", "Nominal",
+  "Segmentación", "Perfil", "Edad, distrito, género, tamaño de mesa, educación del jefe del hogar, ingreso", "F1, F2, D1 a D4", "Ordinal y nominal"
+)
+kbl(oper, booktabs = TRUE, caption = "Operacionalización de variables", linesep = "") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "1.8cm") |> column_spec(2, width = "3.2cm") |>
+  column_spec(3, width = "4.3cm") |> column_spec(4, width = "1.9cm") |> column_spec(5, width = "2.5cm")
+```
+
+## Cuestionario y trabajo de campo
+
+El cuestionario (Anexo A) tiene cuatro secciones: preguntas filtro (edad, distrito y compra), Bloque I (OE1: P1 a P3), Bloque II (OE2: P4 a P7), Bloque III (OE3: P8 a P14) y datos de clasificación (D1 a D4). Las preguntas son de opción única, salvo P13, que admite hasta dos respuestas, y los bloques P2 y P6, que usan escalas Likert de 5 puntos. Todas eran obligatorias, por lo que la base no tiene valores perdidos. Las preguntas filtro cerraban el formulario cuando la persona no cumplía el perfil, de modo que la base exportada solo contiene casos del público objetivo.
+
+El formulario se tituló "Estudio de Compra de Champán y Bebidas Espumosas en Nochebuena". Su introducción presentaba al equipo como estudiantes de la UNALM, indicaba que la encuesta era anónima y que tomaba menos de 4 minutos, y anunciaba un sorteo de audífonos y bonos de consumo entre quienes respondieran. Los integrantes difundieron el enlace en sus redes sociales y pidieron a sus contactos que lo reenviaran. El formulario se cerró al alcanzar el tamaño de muestra.
+
+## Depuración de datos
+
+La base de datos (n = `r N`) se procesó en R siguiendo los pasos que se describen a continuación, documentados en el script `01_depuracion.R` de la carpeta `analisis`:
+
+1. **Codificación.** Las variables se renombraron (P1 a P14, D1 a D4), se les asignó el orden del cuestionario y se generó la base codificada y el libro de códigos (Anexo B).
+2. **Ítem inverso.** El ítem 2.5 ("podría reemplazarse") está redactado en sentido contrario al resto del bloque P2, por lo que se creó su versión invertida (6 − valor) para el análisis de fiabilidad.
+3. **Respuesta múltiple.** P13 (hasta 2 opciones) se separó en 5 variables dicotómicas (0/1).
+4. **Agrupación para pruebas.** El rango de 65 a 75 años tiene solo `r sum(d$edad == "65 a 75 años")` casos; para las pruebas se unió con 50 a 64 años (grupo de 50 a 75 años, n = `r sum(d$edad_3g == "50 a 75 años")`). Del mismo modo, Tacama, Freixenet y Chandon se agruparon como "Otras marcas". En las tablas descriptivas se mantienen las categorías originales.
+
+## Plan de análisis y verificación de supuestos
+
+```{r plan}
+plan <- tribble(
+  ~`Tipo de variable o comparación`, ~`Herramienta`, ~`Supuestos y cómo se verifican`, ~`Tamaño del efecto`,
+  "Una variable nominal u ordinal", "Frecuencias, % e IC 95 % de Wilson", "Ninguno; Wilson se comporta bien con proporciones pequeñas.", "—",
+  "Ítems Likert (ordinales)", "Mediana, RIC, % top-2 y bottom-2. La media se informa solo como referencia.", "Las distancias entre categorías no son iguales: no se usan ANOVA ni pruebas t.", "—",
+  "Nominal × nominal", "Chi-cuadrado de independencia", "Observaciones independientes; esperadas ≥ 5 en al menos el 80 % de celdas y ninguna < 1. Si no se cumple: Fisher exacta por Monte Carlo (20 000 réplicas).", "V de Cramér; residuos ajustados |r| > 1,96",
+  "Likert × grupo (≥ 3 grupos)", "Kruskal-Wallis + Dunn (Holm)", "Grupos independientes; variable al menos ordinal. Si las formas difieren, se interpreta como dominancia estocástica y no como diferencia de medianas.", "ε²",
+  "Varios ítems Likert de la misma persona", "Friedman + Wilcoxon de rangos con signo pareado (Holm)", "Medidas repetidas en los mismos sujetos; variable ordinal.", "W de Kendall",
+  "Ordinal × ordinal", "Tau-b de Kendall", "Relación monótona; tau-b corrige los empates propios de las escalas por rangos.", "τ-b",
+  "Respuesta múltiple (0/1)", "Q de Cochran + McNemar (Holm)", "Respuestas dicotómicas pareadas en los mismos sujetos.", "% de casos",
+  "Escala de varios ítems", "α de Cronbach, α ordinal (policórica) y ω total", "Unidimensionalidad aproximada; ítems en el mismo sentido (se invierte 2.5).", "—"
+)
+kbl(plan, booktabs = TRUE, caption = "Pruebas estadísticas según el tipo de variable", linesep = "\\addlinespace") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "2.8cm") |> column_spec(2, width = "3.2cm") |>
+  column_spec(3, width = "5.7cm") |> column_spec(4, width = "2.3cm")
+```
+
+**Control del error tipo I.** Cuando se hacen varias pruebas sobre una misma pregunta de investigación (por ejemplo, los 5 ítems de P2 según la edad), los valores p se ajustan con el método de Holm dentro de esa familia. Se usa un nivel de significación de 0,05. En cada prueba se informan n, el estadístico, los grados de libertad, el valor p (ajustado cuando corresponde) y el tamaño del efecto.
+
+**Alcance de la inferencia.** Como el muestreo es no probabilístico, los intervalos de confianza y las pruebas describen la muestra y sirven como evidencia de asociación, pero no permiten generalizar con un error conocido a toda la Zona 8.
+
+Las limitaciones del estudio se detallan en la sección 7.
+
+# Análisis exploratorio de datos (EDA)
+
+## Calidad de la base
+
+```{r calidad}
+p2v <- names(lab_p2); p6v <- names(lab_p6)
+sl_p2 <- sum(apply(d[, p2v], 1, function(r) length(unique(r)) == 1))
+sl_p6 <- sum(apply(d[, p6v], 1, function(r) length(unique(r)) == 1))
+sl_p6_5 <- sum(apply(d[, p6v], 1, function(r) all(r == 5)))
+n_na <- sum(is.na(d[, c(p2v, p6v, "p1_motivacion", "p14_sustituto", "d4_ingreso")]))
+```
+
+- **Valores perdidos:** `r n_na`. Todas las preguntas eran obligatorias.
+- **Valores fuera de rango:** ninguno. Todas las respuestas pertenecen a las opciones del cuestionario (control automático en el script de depuración).
+- **Respuesta en línea recta (*straightlining*):** `r sl_p2` encuestados marcaron el mismo valor en los 5 ítems de P2. Ese patrón sería incoherente, porque el ítem 2.5 es inverso. En P6 lo hicieron `r sl_p6` (`r pct(sl_p6 / N)` %); de ellos, `r sl_p6_5` marcaron "muy importante" en todo. En P6 ese patrón puede ser legítimo (todo importa), por lo que no se eliminaron esos casos, pero se tiene en cuenta al interpretar las diferencias de importancia.
+- **Consistencia NSE:** el ingreso y la educación del jefe del hogar son coherentes (τ-b = `r num(cor(as.integer(d$d3_educacion_jefe), as.integer(d$d4_ingreso), method = "kendall"), 2)`): en el rango de ingreso más alto no hay jefes de hogar con solo primaria o secundaria.
+
+## Perfil de la muestra
+
+```{r perfil}
+perfil_vars <- c(edad = "Edad", distrito = "Distrito", d1_genero = "Género",
+                 d4_ingreso = "Ingreso familiar mensual", d3_educacion_jefe = "Educación del jefe del hogar",
+                 d2_personas_mesa = "Personas en la mesa")
+perfil <- imap_dfr(perfil_vars, function(et, v) fr(v) |> fmt_frec() |> mutate(Variable = et, .before = 1))
+kbl(perfil |> select(-Variable), booktabs = TRUE, linesep = "",
+    caption = "Perfil sociodemográfico de la muestra") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 9) |>
+  pack_rows(index = table(factor(perfil$Variable, levels = unique(perfil$Variable)))) |>
+  column_spec(1, width = "7cm") |>
+  footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
+```
+
+El perfil permite verificar que la muestra cubre los cuatro distritos, los cuatro rangos de edad y los tres rangos de ingreso definidos para el público objetivo, aunque no en proporciones iguales. La muestra es mayoritariamente femenina (`r pct(mean(d$d1_genero == "Femenino"))` %), joven (`r pct(mean(d$edad == "20 a 34 años"))` % tiene entre 20 y 34 años) y de ingresos del rango inferior (`r pct(mean(d$d4_ingreso == "De S/ 2,000 a S/ 3,500"))` % entre S/ 2 000 y S/ 3 500). Casi la mitad reunió de 5 a 8 personas en la mesa de Nochebuena.
+
+## Distribución de los ítems Likert
+
+```{r likert-resumen}
+rl <- resumen_likert(d, c(p2v, p6v), c(lab_p2, lab_p6)) |>
+  mutate(RIC = paste0(Q1, " – ", Q3), across(c(Media, DE), ~ num(.x, 2)),
+         across(ends_with("(%)"), ~ pct(.x / 100))) |>
+  select(Ítem, n, Mediana, RIC, Media, DE, `Bottom-2 (%)`, `Neutral (%)`, `Top-2 (%)`) |>
+  rename(Med. = Mediana, `B2 %` = `Bottom-2 (%)`, `Neutro %` = `Neutral (%)`, `T2 %` = `Top-2 (%)`)
+kbl(rl, booktabs = TRUE, linesep = "", caption = "Estadísticos de los ítems Likert (P2 y P6)",
+    align = c("l", rep("c", 8))) |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  pack_rows("P2. Grado de acuerdo (1 = totalmente en desacuerdo; 5 = totalmente de acuerdo)", 1, 5) |>
+  pack_rows("P6. Importancia (1 = nada importante; 5 = muy importante)", 6, 10) |>
+  column_spec(1, width = "6cm") |>
+  footnote(general = c(fuente(N), "Med.: mediana. RIC: rango intercuartílico (Q1 – Q3). B2 %: porcentaje de respuestas 1 o 2. Neutro %: porcentaje de respuestas 3. T2 %: porcentaje de respuestas 4 o 5. La media y la desviación estándar (DE) se muestran solo como referencia."),
+           general_title = "", threeparttable = TRUE)
+```
+
+Los ítems de P2 tienen dispersión alta (desviación estándar cercana a 1,4 y RIC de 2 o 3 puntos) y distribuciones casi uniformes, mientras que los de P6 se concentran en la parte alta de la escala (asimetría negativa). Esto confirma que las Likert deben analizarse con métodos ordinales y no paramétricos.
+
+## Correlaciones y fiabilidad
+
+```{r correlaciones}
+cor_p2 <- cor(d[, c(p2v[1:4], "p2_5_inv")], method = "spearman")
+cor_p6 <- cor(d[, p6v], method = "spearman")
+a_p2 <- psych::alpha(d[, c(p2v[1:4], "p2_5_inv")])
+pc_p2 <- psych::polychoric(d[, c(p2v[1:4], "p2_5_inv")])$rho
+a_ord <- psych::alpha(pc_p2, n.obs = N)$total$raw_alpha
+om_p2 <- suppressWarnings(psych::omega(d[, c(p2v[1:4], "p2_5_inv")], nfactors = 1, plot = FALSE))$omega.tot
+kmo_p6 <- psych::KMO(d[, p6v])$MSA
+d$indice_apego <- rowMeans(d[, c(p2v[1:4], "p2_5_inv")])
+
+m <- cor_p2; dimnames(m) <- list(c("2.1", "2.2", "2.3", "2.4", "2.5 (inv.)"), c("2.1", "2.2", "2.3", "2.4", "2.5 (inv.)"))
+m[upper.tri(m, diag = TRUE)] <- NA
+kbl(apply(m, 2, function(x) ifelse(is.na(x), "", num(x, 2))), booktabs = TRUE, linesep = "",
+    caption = "Correlaciones de Spearman entre los ítems de P2") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 9) |>
+  footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
+```
+
+Los cinco ítems de P2 (con 2.5 invertido) correlacionan entre sí de forma positiva y moderada (ρ entre `r num(min(cor_p2[lower.tri(cor_p2)]), 2)` y `r num(max(cor_p2[lower.tri(cor_p2)]), 2)`). La escala tiene una consistencia interna aceptable: α de Cronbach = `r num(a_p2$total$raw_alpha, 2)`, α ordinal = `r num(a_ord, 2)` y ω total = `r num(om_p2, 2)`. Ningún ítem eleva el α al eliminarse. Por ello se construye un **índice de apego al ritual** (promedio de los 5 ítems, de 1 a 5), que se usa como medida complementaria a los ítems individuales.
+
+Los ítems de P6 también correlacionan de forma moderada (ρ entre `r num(min(cor_p6[lower.tri(cor_p6)]), 2)` y `r num(max(cor_p6[lower.tri(cor_p6)]), 2)`; KMO = `r num(kmo_p6, 2)`). Esto indica un componente común de "involucramiento" en la compra: quien valora un atributo tiende a valorar los demás. Por eso el análisis de P6 compara la importancia **relativa** dentro de cada persona (Friedman) y no solo los niveles absolutos.
+
+# Resultados por objetivo específico
+
+## OE1: significados simbólicos, tradición y motivación según la edad
+
+Este objetivo se mide con tres preguntas del Bloque I: la motivación principal del brindis (P1), el grado de acuerdo con cinco afirmaciones sobre el papel simbólico del espumante (P2) y la personificación del producto (P3). Como el objetivo pide comparar por segmento etario, cada pregunta se cruza con la edad agrupada en tres rangos.
+
+### Motivación principal del brindis (P1)
+
+```{r p1, fig.cap = "Motivación principal para realizar el brindis de Nochebuena (P1)", fig.height = 2.8}
+f_p1 <- fr("p1_motivacion")
+graf_barras(f_p1, n_total = N, ancho = 50)
+r_p1 <- prueba_chi(d, "p1_motivacion", "edad_3g")
+r_p3 <- prueba_chi(d, "p3_personificacion", "edad_3g")
+p_oe1_chi <- p.adjust(c(r_p1$p, r_p3$p), "holm")
+```
+
+**Descripción.** La motivación más frecuente es celebrar la unión y el reencuentro familiar (`r pct(f_p1$p[1])` %; IC 95 %: `r pct(f_p1$li[1])` a `r pct(f_p1$ls[1])` %), seguida de agradecer por la salud y los logros del año (`r pct(f_p1$p[2])` %) y del significado religioso (`r pct(f_p1$p[4])` %). La pausa frente al estrés laboral es marginal (`r f_p1$n[5]` casos).
+
+```{r p1-cruce}
+kbl(tabla_cruzada_pct(r_p1), row.names = FALSE, booktabs = TRUE, linesep = "",
+    caption = "Motivación principal del brindis según edad (porcentaje por columna)") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "6.5cm") |> row_spec(nrow(r_p1$tabla), hline_after = TRUE) |>
+  footnote(general = c(fuente(N), sprintf("%s: χ² = %s; gl = %d; p ajustado (Holm) %s; V de Cramér = %s. (+)/(−): residuo ajustado > 1,96 / < −1,96.",
+                                         r_p1$metodo, num(r_p1$chi2), r_p1$gl, pv(p_oe1_chi[1]), num(r_p1$v_cramer, 2))),
+           general_title = "", threeparttable = TRUE)
+```
+
+**Interpretación.** La motivación depende claramente de la edad (`r r_p1$metodo`, p ajustado `r pv(p_oe1_chi[1])`; V = `r num(r_p1$v_cramer, 2)`, efecto `r mag_v(r_p1$v_cramer, 2)`). En el grupo de 50 a 75 años predomina el motivo religioso (`r pcol(r_p1, 4, 3)` %, frente a `r pcol(r_p1, 4, 1)` % en 20 a 34 años), mientras que el reencuentro familiar casi desaparece (`r pcol(r_p1, 1, 3)` %). En los menores de 50 años, el reencuentro es la primera motivación.
+
+**Hallazgo.** El brindis tiene dos significados según la generación: para los menores de 50 años es un ritual de reunión familiar y para los mayores de 50 es, sobre todo, un acto religioso. Se acepta H2.
+
+### Significado simbólico y tradición (P2)
+
+```{r p2-graf, fig.cap = "Grado de acuerdo con afirmaciones sobre el champán en Nochebuena (P2)", fig.height = 3.4}
+graf_likert(d, p2v, unname(lab_p2), leyenda = ley_acuerdo)
+```
+
+```{r p2-kw}
+kw_p2 <- map(p2v, ~ prueba_kw(d, .x, "edad_3g"))
+kw_idx <- prueba_kw(d, "indice_apego", "edad_3g")
+p2_adj <- p.adjust(map_dbl(kw_p2, "p"), "holm")
+t_kw_p2 <- tibble(
+  Ítem = c(unname(lab_p2), "Índice de apego al ritual (2.1 a 2.5 inv.)"),
+  `20 a 34` = c(map_chr(kw_p2, ~ pct(.x$medianas$`Top-2 (%)`[1] / 100)), num(kw_idx$medianas$Mediana[1], 2)),
+  `35 a 49` = c(map_chr(kw_p2, ~ pct(.x$medianas$`Top-2 (%)`[2] / 100)), num(kw_idx$medianas$Mediana[2], 2)),
+  `50 a 75` = c(map_chr(kw_p2, ~ pct(.x$medianas$`Top-2 (%)`[3] / 100)), num(kw_idx$medianas$Mediana[3], 2)),
+  H = num(c(map_dbl(kw_p2, "H"), kw_idx$H), 2),
+  `p (Holm)` = pval(c(p2_adj, kw_idx$p)),
+  `ε²` = num(c(map_dbl(kw_p2, "eps2"), kw_idx$eps2), 3)
+)
+kbl(t_kw_p2, booktabs = TRUE, linesep = "", align = c("l", rep("c", 6)),
+    caption = "Acuerdo con P2 según edad: porcentaje top-2 por grupo y prueba de Kruskal-Wallis") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "6.3cm") |> row_spec(5, hline_after = TRUE) |>
+  footnote(general = c(fuente(N), "En los ítems se muestra el % top-2 (4 o 5) de cada grupo; en el índice, la mediana. gl = 2. El índice no entra en la familia de Holm porque resume los mismos ítems."),
+           general_title = "", threeparttable = TRUE)
+```
+
+**Descripción.** El ítem con mayor acuerdo es que el espumante es una bebida suave que integra a todos en el brindis (`r pct(mean(d$p2_2_integra >= 4))` % de acuerdo), seguido de la solemnidad del descorche y las burbujas (`r pct(mean(d$p2_1_solemnidad >= 4))` %). Solo `r pct(mean(d$p2_3_indispensable >= 4))` % lo considera indispensable, y `r pct(mean(d$p2_5_reemplazable >= 4))` % cree que podría reemplazarse sin afectar la emoción de la noche. La mediana del índice de apego es `r num(median(d$indice_apego), 2)` sobre 5.
+
+**Interpretación.** Tras ajustar por comparaciones múltiples, ningún ítem difiere significativamente entre grupos de edad (todos los p ajustados ≥ `r pval(min(p2_adj))`; ε² ≤ `r num(max(map_dbl(kw_p2, "eps2")), 3)`), y el índice de apego tampoco (p `r pv(kw_idx$p)`). El ítem 2.2 alcanzó p `r pv(kw_p2[[2]]$p)` sin ajustar, pero no resiste la corrección de Holm. La muestra está dividida en cuanto a la centralidad del producto: hay casi tantas personas que lo consideran indispensable como que lo consideran reemplazable, y esa división aparece por igual en todas las edades.
+
+**Hallazgo.** El espumante se valora por su papel funcional y ceremonial (integra a todos y aporta solemnidad) más que por ser insustituible. No se encontró la "desacralización" en mayores que sugería la fase cualitativa: se rechaza H1.
+
+### Personificación del producto (P3)
+
+```{r p3-cruce}
+kbl(tabla_cruzada_pct(r_p3), row.names = FALSE, booktabs = TRUE, linesep = "",
+    caption = "Personificación del champán según edad (porcentaje por columna)") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "6.5cm") |> row_spec(nrow(r_p3$tabla), hline_after = TRUE) |>
+  footnote(general = c(fuente(N), sprintf("%s: χ² = %s; gl = %d; p ajustado (Holm) %s; V de Cramér = %s.",
+                                         r_p3$metodo, num(r_p3$chi2), r_p3$gl, pv(p_oe1_chi[2]), num(r_p3$v_cramer, 2))),
+           general_title = "", threeparttable = TRUE)
+f_p3 <- fr("p3_personificacion")
+```
+
+**Descripción e interpretación.** El perfil más elegido es el "invitado agradable y bien arreglado que acompaña, pero no es el centro de atención" (`r pct(f_p3$p[4])` %), seguido del "tío alegre" (`r pct(f_p3$p[2])` %) y del "abuelo" (`r pct(f_p3$p[1])` %). La personificación se asocia con la edad (p ajustado `r pv(p_oe1_chi[2])`; V = `r num(r_p3$v_cramer, 2)`): los de 20 a 34 años eligen más al "tío alegre" (`r pcol(r_p3, 2, 1)` %), y los de 35 a 49 años, al "abuelo" (`r pcol(r_p3, 1, 2)` %) y al "viejo amigo" (`r pcol(r_p3, 3, 2)` %).
+
+**Hallazgo.** Predomina una imagen de acompañante elegante pero secundario, coherente con el resultado de P2. Los jóvenes lo asocian con la alegría, y los adultos de 35 a 49 años, con la tradición y la nostalgia. Se acepta H3, aunque con un patrón de edades distinto del cualitativo.
+
+## OE2: importancia de los atributos del producto
+
+Este objetivo combina una medida directa de importancia (P6, cinco atributos en escala de 1 a 5) con tres preguntas de comportamiento que permiten contrastarla: el perfil de sabor preferido (P4), la marca comprada (P5) y la reacción ante una marca nueva con empaque atractivo (P7). Lo que la gente declara importante no siempre coincide con lo que compra, por lo que ambas miradas se leen juntas.
+
+### Importancia de los atributos (P6)
+
+```{r p6-graf, fig.cap = "Importancia de los atributos al elegir el espumante (P6)", fig.height = 3.2}
+graf_likert(d, p6v, unname(lab_p6), leyenda = ley_import)
+```
+
+```{r p6-friedman}
+mat6 <- as.matrix(d[, p6v])
+fr6 <- friedman.test(mat6)
+W6 <- as.numeric(fr6$statistic) / (N * (ncol(mat6) - 1))
+rangos <- colMeans(t(apply(mat6, 1, rank)))
+l6 <- d |> select(id, all_of(p6v)) |> pivot_longer(-id, names_to = "atributo", values_to = "valor")
+wx <- rstatix::wilcox_test(l6, valor ~ atributo, paired = TRUE, p.adjust.method = "holm")
+t_rank <- tibble(Atributo = unname(lab_p6), `Rango medio` = num(rangos, 2),
+                 `Top-2 (%)` = pct(colMeans(mat6 >= 4)), Mediana = apply(mat6, 2, median)) |>
+  arrange(desc(rangos))
+kbl(t_rank, booktabs = TRUE, linesep = "", align = c("l", "c", "c", "c"),
+    caption = "Ranking de importancia de los atributos (prueba de Friedman)") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 9) |>
+  footnote(general = c(fuente(N), sprintf("Friedman: χ² = %s; gl = 4; p %s; W de Kendall = %s. Rango medio: posición promedio del atributo dentro de cada encuestado (1 a 5; mayor = más importante).",
+                                         num(fr6$statistic), pv(fr6$p.value), num(W6, 3))),
+           general_title = "", threeparttable = TRUE)
+wx_t <- wx |> transmute(Comparación = paste(lab_p6[group1], "vs.", lab_p6[group2]) |> str_remove_all("\\d\\.\\d "),
+                        V = statistic, `p (Holm)` = pval(p.adj))
+kbl(wx_t, booktabs = TRUE, linesep = "", caption = "Comparaciones por pares de la importancia de los atributos (Wilcoxon pareado)") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
+```
+
+**Descripción.** Todos los atributos se consideran importantes en promedio (mediana 4), pero con diferencias claras: la garantía sanitaria contra la adulteración encabeza el ranking (`r pct(mean(d$p6_4_garantia >= 4))` % la considera importante o muy importante), seguida del sabor suave y ligeramente dulce (`r pct(mean(d$p6_1_sabor >= 4))` %). Precio, empaque y marca forman un bloque inferior sin diferencias significativas entre sí.
+
+**Interpretación.** La prueba de Friedman confirma que la importancia no es igual entre atributos (p < 0,001), aunque el efecto es pequeño (W = `r num(W6, 3)`), lo que es esperable porque muchos encuestados valoran todo alto (ver la sección de calidad de la base). Las comparaciones por pares muestran que la garantía supera a la marca, al precio y al empaque; el sabor supera a la marca y al precio; y la garantía y el sabor no difieren entre sí. El empaque **no** es el atributo menos importante: no difiere de la marca ni del precio.
+
+**Hallazgo.** La decisión se apoya en dos pilares: **seguridad** (que no sea adulterado) y **sabor**. Se acepta parcialmente H4: se confirman los pilares, pero el empaque pesa tanto como la marca y el precio.
+
+### Importancia de los atributos según edad e ingreso
+
+```{r p6-grupos}
+kw6_edad <- map(p6v, ~ prueba_kw(d, .x, "edad_3g"))
+kw6_ing  <- map(p6v, ~ prueba_kw(d, .x, "d4_ingreso"))
+p6e_adj <- p.adjust(map_dbl(kw6_edad, "p"), "holm")
+p6i_adj <- p.adjust(map_dbl(kw6_ing, "p"), "holm")
+t6 <- tibble(
+  Atributo = unname(lab_p6),
+  `20-34` = map_chr(kw6_edad, ~ pct(.x$medianas$`Top-2 (%)`[1] / 100)),
+  `35-49` = map_chr(kw6_edad, ~ pct(.x$medianas$`Top-2 (%)`[2] / 100)),
+  `50-75` = map_chr(kw6_edad, ~ pct(.x$medianas$`Top-2 (%)`[3] / 100)),
+  `p edad` = pval(p6e_adj),
+  `2-3,5 mil` = map_chr(kw6_ing, ~ pct(.x$medianas$`Top-2 (%)`[1] / 100)),
+  `3,5-5,5 mil` = map_chr(kw6_ing, ~ pct(.x$medianas$`Top-2 (%)`[2] / 100)),
+  `5,5-8,5 mil` = map_chr(kw6_ing, ~ pct(.x$medianas$`Top-2 (%)`[3] / 100)),
+  `p ingreso` = pval(p6i_adj)
+)
+kbl(t6, booktabs = TRUE, linesep = "", align = c("l", rep("c", 8)),
+    caption = "Importancia de los atributos (porcentaje top-2) según edad e ingreso familiar (S/)") |>
+  kable_styling(latex_options = c("HOLD_position", "scale_down"), font_size = 8) |>
+  add_header_above(c(" " = 1, "Edad" = 4, "Ingreso familiar mensual" = 4)) |>
+  footnote(general = c(fuente(N), "Kruskal-Wallis con p ajustado por Holm dentro de cada familia (5 atributos por edad y 5 por ingreso)."),
+           general_title = "", threeparttable = TRUE)
+dunn_marca <- kw6_edad[[2]]$dunn
+```
+
+**Descripción e interpretación.** Por edad, solo la importancia de la **marca** difiere de forma significativa tras el ajuste (p `r pv(p6e_adj[2])`; ε² = `r num(kw6_edad[[2]]$eps2, 3)`, efecto pequeño): los de 20 a 34 años le dan menos peso (`r pct(kw6_edad[[2]]$medianas$"Top-2 (%)"[1] / 100)` % top-2) que los de 35 a 49 (`r pct(kw6_edad[[2]]$medianas$"Top-2 (%)"[2] / 100)` %) y los de 50 a 75 (`r pct(kw6_edad[[2]]$medianas$"Top-2 (%)"[3] / 100)` %). La garantía es más valorada en 35 a 49 años (`r pct(kw6_edad[[4]]$medianas$"Top-2 (%)"[2] / 100)` %), pero la diferencia queda en el límite de la significación tras el ajuste (p `r pv(p6e_adj[4])`). Por ingreso, el rango más alto (S/ 5 501 a S/ 8 500) valora más la garantía (`r pct(kw6_ing[[4]]$medianas$"Top-2 (%)"[3] / 100)` %), el precio y el sabor. Como ese grupo también tiende a puntuar todo más alto, la diferencia debe leerse como un mayor involucramiento general en la compra y no como un atributo aislado.
+
+**Hallazgo.** La garantía es transversal y algo más fuerte desde los 35 años, por lo que H5 se acepta solo parcialmente (tendencia no significativa por edad). Los jóvenes son los menos atados a la marca.
+
+### Sabor, marca y apertura a marcas nuevas (P4, P5 y P7)
+
+```{r p4p5p7}
+r_p4e <- prueba_chi(d, "p4_sabor", "edad_3g")
+r_p5e <- prueba_chi(d, "p5_marca_g", "edad_3g")
+r_p7e <- prueba_chi(d, "p7_marca_nueva", "edad_3g")
+r_p4i <- prueba_chi(d, "p4_sabor", "d4_ingreso")
+r_p5i <- prueba_chi(d, "p5_marca_g", "d4_ingreso")
+r_p7i <- prueba_chi(d, "p7_marca_nueva", "d4_ingreso")
+lst_oe2 <- list(r_p4e, r_p5e, r_p7e, r_p4i, r_p5i, r_p7i)
+adj_oe2 <- p.adjust(map_dbl(lst_oe2, "p"), "holm")
+f_p4 <- fr("p4_sabor"); f_p5 <- fr("p5_marca"); f_p7 <- fr("p7_marca_nueva")
+desc_oe2 <- bind_rows(
+  f_p4 |> fmt_frec() |> mutate(Pregunta = "P4. Perfil de sabor preferido"),
+  f_p5 |> fmt_frec() |> mutate(Pregunta = "P5. Marca comprada o preferida"),
+  f_p7 |> fmt_frec() |> mutate(Pregunta = "P7. Ante una marca nueva con empaque navideño atractivo")
+)
+kbl(desc_oe2 |> select(-Pregunta), booktabs = TRUE, linesep = "",
+    caption = "Preferencia de sabor, marca y reacción ante una marca nueva") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  pack_rows(index = table(factor(desc_oe2$Pregunta, levels = unique(desc_oe2$Pregunta)))) |>
+  column_spec(1, width = "8.5cm") |>
+  footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
+
+t_chi_oe2 <- resumen_chi(lst_oe2, c("P4 × edad", "P5 × edad", "P7 × edad", "P4 × ingreso", "P5 × ingreso", "P7 × ingreso")) |>
+  mutate(p = pval(adj_oe2)) |> rename(`p (Holm)` = p)
+kbl(t_chi_oe2, booktabs = TRUE, linesep = "", caption = "Asociación de P4, P5 y P7 con la edad y el ingreso") |>
+  kable_styling(latex_options = c("HOLD_position", "scale_down"), font_size = 8) |>
+  footnote(general = c(fuente(N), "% esp. < 5: porcentaje de celdas con frecuencia esperada menor que 5. Si supera el 20 % o hay alguna esperada < 1, se usa la prueba exacta de Fisher por Monte Carlo. P5 usa marcas agrupadas."),
+           general_title = "", threeparttable = TRUE)
+```
+
+**Descripción.** Los sabores dulces dominan: rosé (`r pct(f_p4$p[3])` %), semiseco (`r pct(f_p4$p[2])` %) y dulce (`r pct(f_p4$p[1])` %) suman `r pct(sum(f_p4$p[1:3]))` %; el seco o brut apenas llega a `r pct(f_p4$p[4])` %. Riccadonna es la marca más mencionada (`r pct(f_p5$p[1])` %), casi empatada con quienes no tienen marca fija y compran según precio u oferta (`r pct(f_p5$p[7])` %). Ante una marca nueva con empaque atractivo, la mayoría (`r pct(f_p7$p[3])` %) solo la compraría tras una degustación o una recomendación de confianza.
+
+**Interpretación.** La preferencia de sabor se asocia con la edad (p ajustado `r pv(adj_oe2[1])`): el dulce es más elegido en 20 a 34 años (`r pcol(r_p4e, 1, 1)` %) y cae en 50 a 75 años (`r pcol(r_p4e, 1, 3)` %), que se inclinan por el semiseco y el rosé. La marca se asocia con la edad (p ajustado `r pv(adj_oe2[2])`) y con el ingreso (p ajustado `r pv(adj_oe2[5])`). Riccadonna alcanza `r pcol(r_p5i, 1, 3)` % en el rango de ingreso más alto, frente a `r pcol(r_p5i, 1, 1)` % en el más bajo, donde predominan "sin marca fija" (`r pcol(r_p5i, 5, 1)` %) y Santiago Queirolo (`r pcol(r_p5i, 2, 1)` %). La reacción ante marcas nuevas también depende del ingreso (p ajustado `r pv(adj_oe2[6])`): el rango alto la compraría como botella adicional junto a su marca de respaldo (`r pcol(r_p7i, 2, 3)` %), y el rango bajo exige degustación o recomendación (`r pcol(r_p7i, 3, 1)` %).
+
+**Hallazgo.** El mercado tiene un paladar dulce y una baja lealtad a la marca en los hogares de menores ingresos, donde decide el precio. La barrera para una marca nueva no es el empaque sino el riesgo percibido: se resuelve con prueba previa o recomendación.
+
+## OE3: hábitos de compra
+
+Este objetivo describe el proceso de compra en orden: dónde se compra y por qué (P8 y P9), cuándo (P10), cuánto (P11 y P12), qué haría pagar más (P13) y qué se compraría si el producto faltara (P14). Las variables de este bloque son en su mayoría nominales u ordinales por rangos, por lo que se analizan con frecuencias, pruebas de independencia y tau-b de Kendall.
+
+### Canal y razón de compra (P8 y P9)
+
+```{r p8, fig.cap = "Establecimiento donde compró el espumante para Nochebuena (P8)", fig.height = 2.4}
+f_p8 <- fr("p8_canal"); f_p9 <- fr("p9_razon_canal")
+graf_barras(f_p8, n_total = N, ancho = 45)
+bt <- binom.test(f_p8$n[1], N, 0.5, alternative = "greater")
+r_p8e <- prueba_chi(d, "p8_canal", "edad_3g")
+r_p9e <- prueba_chi(d, "p9_razon_canal", "edad_3g")
+r_p10e <- prueba_chi(d, "p10_anticipacion", "edad_3g")
+r_p14e <- prueba_chi(d, "p14_sustituto", "edad_3g")
+r_p8i <- prueba_chi(d, "p8_canal", "d4_ingreso")
+r_p98 <- prueba_chi(d, "p9_razon_canal", "p8_canal")
+lst_oe3 <- list(r_p8e, r_p9e, r_p10e, r_p14e, r_p8i, r_p98)
+adj_oe3 <- p.adjust(map_dbl(lst_oe3, "p"), "holm")
+```
+
+```{r p9-cruce}
+t98 <- tabla_cruzada_pct(r_p98)
+colnames(t98) <- c("Razón principal", "Supermercado", "Licorería", "Mayorista", "Bodega")
+kbl(t98, row.names = FALSE, booktabs = TRUE, linesep = "", caption = "Razón principal de elección según establecimiento (porcentaje por columna)") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "6cm") |> row_spec(nrow(r_p98$tabla), hline_after = TRUE) |>
+  footnote(general = c(fuente(N), sprintf("%s: p ajustado (Holm) %s; V de Cramér = %s.", r_p98$metodo, pv(adj_oe3[6]), num(r_p98$v_cramer, 2))),
+           general_title = "", threeparttable = TRUE)
+```
+
+**Descripción.** El supermercado es el canal principal: `r pct(f_p8$p[1])` % (IC 95 %: `r pct(f_p8$li[1])` a `r pct(f_p8$ls[1])` %), significativamente más de la mitad (binomial exacta unilateral, p `r pv(bt$p.value)`). Le siguen las bodegas o minimarkets (`r pct(f_p8$p[4])` %), las licorerías (`r pct(f_p8$p[2])` %) y los mayoristas (`r pct(f_p8$p[3])` %). Las razones principales son la garantía de autenticidad (`r pct(f_p9$p[2])` %) y hacer toda la compra de la cena en un solo lugar (`r pct(f_p9$p[1])` %).
+
+**Interpretación.** Cada canal cumple una función distinta (V = `r num(r_p98$v_cramer, 2)`, efecto `r mag_v(r_p98$v_cramer, 3)`): el supermercado se elige por practicidad y seguridad, la licorería por garantía (`r pcol(r_p98, 2, 2)` %), el mayorista por precio (`r pcol(r_p98, 3, 3)` %) y la bodega por cercanía (`r pcol(r_p98, 4, 4)` %). El canal no difiere por edad (p ajustado `r pv(adj_oe3[1])`), y por ingreso la asociación no resiste el ajuste (p ajustado `r pv(adj_oe3[5])`), aunque en el rango alto el supermercado llega a `r pcol(r_p8i, 1, 3)` %.
+
+**Hallazgo.** Se acepta H6. El supermercado concentra la compra porque combina dos necesidades: resolver toda la cena y comprar sin miedo a la adulteración.
+
+### Anticipación, volumen y gasto (P10, P11 y P12)
+
+```{r p10-12}
+desc_oe3 <- bind_rows(
+  fr("p10_anticipacion") |> fmt_frec() |> mutate(Pregunta = "P10. Anticipación de la compra"),
+  fr("p11_botellas") |> fmt_frec() |> mutate(Pregunta = "P11. Botellas compradas"),
+  fr("p12_precio_botella") |> fmt_frec() |> mutate(Pregunta = "P12. Precio pagado por botella")
+)
+kbl(desc_oe3 |> select(-Pregunta), booktabs = TRUE, linesep = "",
+    caption = "Anticipación, número de botellas y gasto por botella") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  pack_rows(index = table(factor(desc_oe3$Pregunta, levels = unique(desc_oe3$Pregunta)))) |>
+  column_spec(1, width = "8.5cm") |>
+  footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
+
+tau <- function(x, y) { ct <- cor.test(as.integer(d[[x]]), as.integer(d[[y]]), method = "kendall", exact = FALSE)
+  c(tau = unname(ct$estimate), p = ct$p.value) }
+pares_tau <- list(c("p12_precio_botella", "d4_ingreso"), c("p12_precio_botella", "edad"),
+                  c("p12_precio_botella", "p6_3_precio"), c("p11_botellas", "d2_personas_mesa"),
+                  c("p11_botellas", "d4_ingreso"), c("p10_anticipacion", "edad"))
+taus <- map_dfr(pares_tau, ~ as_tibble_row(tau(.x[1], .x[2])))
+taus$p_adj <- p.adjust(taus$p, "holm")
+t_tau <- tibble(Relación = c("Precio por botella × ingreso familiar", "Precio por botella × edad",
+                             "Precio por botella × importancia del precio (P6.3)",
+                             "Botellas compradas × personas en la mesa", "Botellas compradas × ingreso familiar",
+                             "Anticipación (1 = más de 2 semanas; 4 = el mismo 24) × edad"),
+                `τ-b` = num(taus$tau, 3), `p (Holm)` = pval(taus$p_adj))
+kbl(t_tau, booktabs = TRUE, linesep = "", align = c("l", "c", "c"),
+    caption = "Asociaciones entre variables ordinales (tau-b de Kendall)") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 9) |>
+  footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
+f_p12 <- fr("p12_precio_botella"); f_p11 <- fr("p11_botellas")
+```
+
+**Descripción.** La mayoría compra con una semana (`r pct(fr("p10_anticipacion")$p[2])` %) o con 2 a 3 días de anticipación (`r pct(fr("p10_anticipacion")$p[3])` %); `r pct(fr("p10_anticipacion")$p[4])` % compra el mismo 24 de diciembre. El `r pct(f_p11$p[1])` % compra una sola botella y el `r pct(f_p11$p[2])` %, dos. El gasto se concentra entre S/ 25 y S/ 60 por botella (`r pct(f_p12$p[2] + f_p12$p[3])` %); solo `r pct(sum(f_p12$p[4:6]))` % paga más de S/ 60.
+
+**Interpretación.** El gasto por botella sube con el ingreso (τ-b = `r num(taus$tau[1], 2)`) y baja con la edad (τ-b = `r num(taus$tau[2], 2)`); quienes dan más importancia al precio pagan menos (τ-b = `r num(taus$tau[3], 2)`, p ajustado `r pv(taus$p_adj[3])`). El número de botellas aumenta con el tamaño de la mesa (τ-b = `r num(taus$tau[4], 2)`). Los mayores compran con más anticipación (τ-b = `r num(taus$tau[6], 2)`; ninguno de 50 a 75 años compra el mismo 24, frente a `r pcol(r_p10e, 4, 2)` % en 35 a 49 años). Todas las asociaciones son débiles (|τ-b| < 0,3), pero significativas.
+
+**Hallazgo.** Se acepta H7. El gasto por botella depende del presupuesto del hogar, y el volumen, del tamaño de la reunión. Los jóvenes gastan más por botella y compran más tarde, y los mayores planifican con anticipación y gastan menos.
+
+### Disposición a pagar más (P13)
+
+```{r p13, fig.cap = "Condiciones para pagar más de lo presupuestado por una botella (P13, respuesta múltiple)", fig.height = 2.3}
+p13v <- c(p13_sabor = "Sabor superior y burbujas más finas", p13_marca = "Marca de prestigio reconocido",
+          p13_pack = "Pack promocional (dúo o con copas)", p13_estuche = "Estuche de lujo o edición navideña",
+          p13_ninguna = "Bajo ninguna condición pagaría más")
+f13 <- tibble(Categoría = unname(p13v), n = colSums(d[, names(p13v)])) |>
+  mutate(p = n / N, li = ic_wilson(n, N)[, "li"], ls = ic_wilson(n, N)[, "ls"])
+graf_barras(f13, n_total = N, ancho = 40) + labs(x = "% de encuestados (pueden sumar más de 100 %)")
+l13 <- d |> select(id, all_of(names(p13v))) |> pivot_longer(-id)
+cq <- rstatix::cochran_qtest(l13, value ~ name | id)
+mcn <- rstatix::pairwise_mcnemar_test(l13, value ~ name | id, p.adjust.method = "holm")
+p_sab_est <- mcn |> filter((group1 == "p13_estuche" & group2 == "p13_sabor") | (group1 == "p13_sabor" & group2 == "p13_estuche")) |> pull(p.adj)
+```
+
+**Descripción.** El `r pct(mean(d$p13_n_opciones == 2))` % marcó dos condiciones. Las más mencionadas son un sabor superior (`r pct(f13$p[1])` % de los casos), una marca de prestigio (`r pct(f13$p[2])` %) y un pack promocional (`r pct(f13$p[3])` %). El estuche de lujo solo convence a `r pct(f13$p[4])` %, y `r pct(f13$p[5])` % no pagaría más bajo ninguna condición.
+
+**Interpretación.** Las proporciones difieren (Q de Cochran = `r num(cq$statistic)`; gl = `r cq$df`; p < 0,001). Las comparaciones de McNemar con ajuste de Holm muestran que sabor, marca y pack no difieren entre sí, y que los tres superan al estuche (sabor frente a estuche: p ajustado `r pv(p_sab_est)`).
+
+**Hallazgo.** Se acepta H9. Se paga más por lo que mejora el contenido (sabor, marca) o por lo que da más volumen (pack), pero no por la decoración del envase.
+
+### Bebida sustituta (P14)
+
+```{r p14, fig.cap = "Primera opción para reemplazar el espumante en el brindis (P14)", fig.height = 2.6}
+f_p14 <- fr("p14_sustituto")
+graf_barras(f_p14, n_total = N, ancho = 45)
+```
+
+**Descripción e interpretación.** El vino semiseco o dulce es el sustituto principal (`r pct(f_p14$p[1])` %; IC 95 %: `r pct(f_p14$li[1])` a `r pct(f_p14$ls[1])` %), muy por encima de las demás opciones, cuyos intervalos no se solapan con el del vino. El sustituto se asocia con la edad (p ajustado `r pv(adj_oe3[4])`; V = `r num(r_p14e$v_cramer, 2)`): la sidra aparece sobre todo en 50 a 75 años (`r pcol(r_p14e, 2, 3)` %), la cerveza solo en 20 a 34 años (`r pcol(r_p14e, 4, 1)` %) y el grupo de 35 a 49 años es el más fiel a la categoría (`r pcol(r_p14e, 6, 2)` % no la reemplazaría).
+
+**Hallazgo.** Se acepta H8. El vino dulce o semiseco es el competidor directo del espumante en la mesa de Nochebuena.
+
+```{r oe3-resumen}
+t_chi_oe3 <- resumen_chi(lst_oe3, c("P8 × edad", "P9 × edad", "P10 × edad", "P14 × edad", "P8 × ingreso", "P9 × P8")) |>
+  mutate(p = pval(adj_oe3)) |> rename(`p (Holm)` = p)
+kbl(t_chi_oe3, booktabs = TRUE, linesep = "", caption = "Resumen de pruebas de asociación del OE3") |>
+  kable_styling(latex_options = c("HOLD_position", "scale_down"), font_size = 8) |>
+  footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
+```
+
+# Integración con la fase cualitativa
+
+```{r integracion}
+integ <- tribble(
+  ~Tema, ~`Fase cualitativa`, ~`Fase cuantitativa`, ~Resultado,
+  "Sentido del brindis", "Unión, agradecimiento y nostalgia en todos los grupos.",
+  sprintf("Reencuentro (%s %%) y agradecimiento (%s %%) lideran; el motivo religioso domina en 50 a 75 años.", pct(f_p1$p[1]), pct(f_p1$p[2])), "Se confirma y se matiza",
+  "Centralidad del producto", "Casi indispensable en 20 a 49 años; desacralizado y sustituible en 60 a 75.",
+  sprintf("Solo %s %% lo considera indispensable; sin diferencias por edad.", pct(mean(d$p2_3_indispensable >= 4))), "Se contradice",
+  "Personificación", "Abuelo en 20 a 29 años; invitado alegre en mayores.",
+  "Predomina el invitado que acompaña; el tío alegre en 20 a 34 y el abuelo en 35 a 49.", "Se matiza",
+  "Sabor", "Rechazo al seco; preferencia por dulce, semiseco y rosé.",
+  sprintf("%s %% prefiere dulce, semiseco o rosé; el brut llega a %s %%.", pct(sum(f_p4$p[1:3])), pct(f_p4$p[4])), "Se confirma",
+  "Jerarquía de atributos", "Sabor y confianza en la marca son los pilares; el empaque pesa poco.",
+  "Garantía y sabor encabezan; la marca no supera al empaque.", "Se matiza",
+  "Garantía sanitaria", "Más relevante desde los 40 años.",
+  "Mayor en 35 a 49 años y en el ingreso alto, pero no significativa por edad tras el ajuste.", "Se matiza",
+  "Marca nueva", "Requiere degustación o recomendación (30 a 49 años).",
+  sprintf("%s %% exige degustación o recomendación, en todas las edades.", pct(f_p7$p[3])), "Se confirma",
+  "Canal", "Supermercado hegemónico por practicidad y seguridad.",
+  sprintf("Supermercado %s %%; razones: compra integral y garantía.", pct(f_p8$p[1])), "Se confirma",
+  "Gasto por botella", "Mayor disposición de pago en 20 a 29 años; S/ 35 a 60 en el resto.",
+  sprintf("%s %% paga de S/ 25 a 60; el gasto baja con la edad y sube con el ingreso.", pct(f_p12$p[2] + f_p12$p[3])), "Se confirma",
+  "Pagar más", "Solo por calidad comprobable, no por empaque.",
+  "Sabor, marca y pack por igual; estuche muy por debajo.", "Se confirma y se matiza (pack)",
+  "Sustitutos", "Vino de consenso; sidra en mayores; cerveza en jóvenes.",
+  sprintf("Vino %s %%; sidra en 50 a 75 y cerveza en 20 a 34.", pct(f_p14$p[1])), "Se confirma"
+)
+kbl(integ, booktabs = TRUE, linesep = "\\addlinespace", caption = "Contraste entre los hallazgos cualitativos y cuantitativos") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "2.3cm") |> column_spec(2, width = "4.2cm") |>
+  column_spec(3, width = "5.3cm") |> column_spec(4, width = "2.2cm")
+```
+
+La fase cuantitativa confirma la mayoría de los patrones de compra (canal, sabor, sustitutos y barreras ante marcas nuevas). La principal diferencia está en el plano simbólico: la "desacralización" del espumante en los mayores, observada en dos entrevistas, no se reproduce en la muestra. Lo que sí cambia con la edad es el **motivo** del brindis (religioso en los mayores), no el **apego** al producto.
+
+Esta diferencia puede tener dos explicaciones. La primera es que la "desacralización" fuera una experiencia particular de las entrevistadas EP2 y EP4, que la fase cualitativa no podía dimensionar. La segunda es que el grupo de 50 a 75 años de la muestra (n = `r sum(d$edad_3g == "50 a 75 años")`), contactado por redes sociales, sea más cercano al producto que el promedio de su generación. En ambos casos, el resultado muestra el valor de combinar ambas fases: la cualitativa propuso la hipótesis y la cuantitativa indica que no puede generalizarse.
+
+# Síntesis de hallazgos
+
+```{r sintesis}
+sint <- tribble(
+  ~Hallazgo, ~`Datos que lo sustentan`, ~`Qué significa`, ~`Implicancia de marketing`,
+  "1. El espumante es un acompañante ceremonial, no un imprescindible.",
+  sprintf("P2.2 %s %% de acuerdo; P2.3 %s %%; P3 'invitado que acompaña' %s %%.", pct(mean(d$p2_2_integra >= 4)), pct(mean(d$p2_3_indispensable >= 4)), pct(f_p3$p[4])),
+  "Se valora porque integra a todos y aporta solemnidad, pero puede reemplazarse.",
+  "Comunicar la inclusión ('una copa para todos') y la ceremonia del descorche para defender la categoría frente al vino.",
+  "2. El motivo del brindis cambia con la edad.",
+  sprintf("Religioso: %s %% en 50 a 75 frente a %s %% en 20 a 34.", pcol(r_p1, 4, 3), pcol(r_p1, 4, 1)),
+  "Dos territorios de comunicación según la generación.",
+  "Mensajes de reencuentro para menores de 50 años y de fe y tradición para mayores.",
+  "3. Seguridad y sabor deciden la compra.",
+  sprintf("Garantía top-2 %s %% y sabor %s %%; son los primeros en el ranking de Friedman.", pct(mean(d$p6_4_garantia >= 4)), pct(mean(d$p6_1_sabor >= 4))),
+  "El miedo a la adulteración y el paladar dulce son los criterios principales.",
+  "Resaltar sellos y registro sanitario en la etiqueta y el punto de venta; mantener perfiles dulces y semisecos.",
+  "4. Baja lealtad en hogares de menor ingreso.",
+  sprintf("Sin marca fija: %s %% en el ingreso bajo; Riccadonna %s %% en el alto.", pcol(r_p5i, 5, 1), pcol(r_p5i, 1, 3)),
+  "En el segmento masivo decide el precio u oferta del momento.",
+  "Promociones en supermercado y bodega para captar a quienes cambian de marca.",
+  "5. La marca nueva entra por prueba, no por empaque.",
+  sprintf("P7: %s %% exige degustación o recomendación; estuche en P13: %s %%.", pct(f_p7$p[3]), pct(f13$p[4])),
+  "El riesgo de fallar como anfitrión frena la compra impulsiva.",
+  "Degustaciones en supermercado en diciembre y recomendaciones de personas de confianza.",
+  "6. El supermercado concentra la compra.",
+  sprintf("%s %% compra en supermercados.", pct(f_p8$p[1])),
+  "Resuelve la compra de toda la cena con garantía.",
+  "Priorizar exhibición y packs en supermercados la semana previa (16 a 20 de diciembre).",
+  "7. Se paga más por contenido o volumen.",
+  sprintf("Sabor %s %%, marca %s %%, pack %s %%.", pct(f13$p[1]), pct(f13$p[2]), pct(f13$p[3])),
+  "El valor percibido está en lo que se bebe y en la cantidad.",
+  "Dúo packs o packs con copas en lugar de estuches de lujo.",
+  "8. El vino es el competidor directo.",
+  sprintf("%s %% lo elegiría como sustituto.", pct(f_p14$p[1])),
+  "Ante falta de stock o precio, el consumidor migra al vino dulce.",
+  "Asegurar disponibilidad y precio competitivo frente al vino semiseco en la misma góndola."
+)
+kbl(sint, booktabs = TRUE, linesep = "\\addlinespace", caption = "Síntesis de hallazgos") |>
+  kable_styling(latex_options = "HOLD_position", font_size = 8) |>
+  column_spec(1, width = "3.1cm") |> column_spec(2, width = "3.7cm") |>
+  column_spec(3, width = "3.5cm") |> column_spec(4, width = "3.8cm")
+```
+
+# Limitaciones del estudio
+
+Los resultados deben leerse teniendo en cuenta las siguientes limitaciones, ordenadas según su efecto sobre la posibilidad de generalizar.
+
+**Diseño muestral.** El muestreo fue no probabilístico: los encuestados llegaron por las redes sociales de los integrantes y por reenvío entre contactos. Por ello no se conoce la probabilidad de selección de cada persona y el margen de error de ±`r pct(me)` % es solo referencial. Es probable que la muestra tenga más usuarios activos de redes sociales y más personas cercanas al entorno universitario que la población de la Zona 8.
+
+**Composición de la muestra.** La muestra se concentra en 20 a 34 años (`r pct(mean(d$edad == "20 a 34 años"))` %), en Chorrillos (`r pct(mean(d$distrito == "Chorrillos"))` %) y en el rango de ingreso más bajo (`r pct(mean(d$d4_ingreso == "De S/ 2,000 a S/ 3,500"))` %). Los porcentajes totales reflejan esta composición; por eso los resultados más importantes también se presentan por grupo de edad o de ingreso. El grupo de 65 a 75 años tiene solo `r sum(d$edad == "65 a 75 años")` casos y se analizó junto con el de 50 a 64 años, por lo que no se pueden sacar conclusiones propias de los adultos mayores.
+
+**Incentivo.** El sorteo de audífonos y bonos aumentó la participación, pero también pudo atraer a personas interesadas sobre todo en el premio, que responden con menos atención. Las preguntas filtro reducen este riesgo, aunque no lo eliminan. Un indicio es que `r sl_p6` encuestados (`r pct(sl_p6 / N)` %) marcaron el mismo valor en los cinco atributos de P6.
+
+**Medición.** Las respuestas son autodeclaradas y se refieren a la Nochebuena anterior, por lo que pueden tener sesgo de recuerdo (por ejemplo, en el precio pagado o la anticipación) y de deseabilidad social (por ejemplo, en la motivación religiosa o familiar). El NSE se aproxima con dos preguntas (educación del jefe del hogar e ingreso), no con la ficha completa de APEIM. El precio y el número de botellas se midieron en rangos, lo que impide calcular promedios exactos de gasto.
+
+**Alcance del análisis.** El estudio es transversal y descriptivo: las asociaciones encontradas (por ejemplo, entre ingreso y gasto por botella) no implican causalidad. Varias asociaciones son débiles y, aunque se corrigió por comparaciones múltiples con el método de Holm, algunos resultados cercanos a 0,05 deberían confirmarse con otra muestra. Por último, Google Forms no registra el tiempo de respuesta, por lo que no se pudo descartar encuestas respondidas demasiado rápido.
+
+# Conclusiones
+
+1. **Objetivo general.** La compra de espumante para Nochebuena en la muestra se explica por un ritual de reunión familiar (o religioso en los mayores), en el que el producto actúa como acompañante ceremonial. La elección se basa en la seguridad (no adulterado) y en el sabor dulce o semiseco; se compra sobre todo en supermercados, con una semana de anticipación, una o dos botellas de S/ 25 a S/ 60, y el vino es el sustituto natural.
+2. **OE1.** El acuerdo con los significados simbólicos es moderado y no varía con la edad. Lo que varía es la motivación principal (reencuentro en menores de 50, religión en mayores de 50) y la personificación del producto.
+3. **OE2.** La garantía sanitaria y el sabor son los atributos más importantes; marca, precio y empaque tienen una importancia similar entre sí. Los jóvenes dan menos importancia a la marca y los hogares de mayor ingreso valoran más todos los atributos.
+4. **OE3.** El supermercado es el canal dominante. El gasto por botella aumenta con el ingreso y disminuye con la edad, el volumen aumenta con el tamaño de la mesa, y la disposición a pagar más depende del sabor, la marca o los packs, no del estuche.
+5. **Alcance.** Los resultados describen a `r N` compradores contactados por redes sociales. Al ser un muestreo no probabilístico, con predominio de jóvenes y de Chorrillos, no pueden generalizarse con un error conocido a toda la Zona 8.
+
+# Recomendaciones
+
+- **Comunicación segmentada por edad:** reencuentro familiar para menores de 50 años y tradición y fe para mayores de 50.
+- **Garantía visible:** sellos de autenticidad y registro sanitario destacados en la etiqueta y en el punto de venta, sobre todo en diciembre.
+- **Portafolio dulce:** priorizar el rosé, el semiseco y el dulce; el brut tiene un nicho muy pequeño en este público.
+- **Prueba antes que empaque:** degustaciones en supermercados la semana del 16 al 20 de diciembre para marcas nuevas.
+- **Packs en lugar de estuches:** dúo packs o packs con copas, que generan disposición a pagar más que las ediciones de lujo.
+- **Futuras investigaciones:** repetir el estudio con muestreo por cuotas de edad y distrito para mejorar la representatividad, y ampliar el grupo de 65 a 75 años.
+
+\newpage
+
+# Anexos {-}
+
+## Anexo A. Cuestionario aplicado {-}
+
+El instrumento aplicado se encuentra en el archivo `Champagne_Cuestionario.docx` de la carpeta `Data`, que reproduce el formulario de Google Forms "Estudio de Compra de Champán y Bebidas Espumosas en Nochebuena".
+
+Enlace al formulario (cerrado): <https://docs.google.com/forms/d/e/1FAIpQLScqBrZS4eZq0Z702qcDp2X9gBWYGk650FP1gnoOD8IAbnhGQA/closedform>
+
+## Anexo B. Libro de códigos {-}
+
+```{r anexo-libro}
+libro <- readr::read_csv("Data/libro_codigos.csv", show_col_types = FALSE) |>
+  group_by(variable) |>
+  mutate(pregunta = if_else(row_number() == 1, str_trunc(pregunta, 90), ""),
+         tipo = if_else(row_number() == 1, tipo, "")) |> ungroup() |>
+  mutate(etiqueta = str_trunc(etiqueta, 70)) |>
+  rename(Variable = variable, Pregunta = pregunta, Tipo = tipo, Código = codigo, Etiqueta = etiqueta)
+kbl(libro, booktabs = TRUE, longtable = TRUE, linesep = "", caption = "Libro de códigos de la base depurada") |>
+  kable_styling(latex_options = c("repeat_header"), font_size = 7, repeat_header_text = "(continuación)") |>
+  column_spec(1, width = "2.6cm") |> column_spec(2, width = "4.2cm") |> column_spec(3, width = "2cm") |>
+  column_spec(4, width = "0.9cm") |> column_spec(5, width = "4.1cm")
+```
+
+## Anexo C. Frecuencias esperadas de las tablas cruzadas {-}
+
+```{r anexo-esperadas}
+todas <- c(list(r_p1, r_p3), lst_oe2, lst_oe3)
+nombres_cruces <- c("P1 × edad", "P3 × edad", "P4 × edad", "P5 × edad", "P7 × edad", "P4 × ingreso",
+                    "P5 × ingreso", "P7 × ingreso", "P8 × edad", "P9 × edad", "P10 × edad", "P14 × edad",
+                    "P8 × ingreso", "P9 × P8")
+kbl(resumen_chi(todas, nombres_cruces) |> mutate(p = pval(p)) |> rename(`p sin ajustar` = p),
+    booktabs = TRUE, linesep = "", caption = "Verificación del supuesto de frecuencias esperadas en todas las pruebas de independencia") |>
+  kable_styling(latex_options = c("HOLD_position", "scale_down"), font_size = 8) |>
+  footnote(general = fuente(N), general_title = "", threeparttable = TRUE)
+```
+
+## Anexo D. Entorno de cálculo {-}
+
+```{r anexo-sesion, comment = ""}
+cat(R.version.string, "\n")
+cat("Paquetes:", paste(sapply(c("tidyverse", "rstatix", "psych", "kableExtra"),
+                              function(p) paste(p, as.character(packageVersion(p)))), collapse = "; "), "\n")
+cat("Semilla de las simulaciones de Monte Carlo: 2026 (20 000 réplicas).\n")
+```

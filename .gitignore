@@ -1,0 +1,8 @@
+desktop.ini
+.Rhistory
+.RData
+.Rproj.user/
+*.log
+*.aux
+*.knit.md
+*_files/
