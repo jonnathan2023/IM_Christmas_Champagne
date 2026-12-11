@@ -1,6 +1,10 @@
-# Estudio de Mercado: Champán en Navidad (Perú)
+<div align="center">
+  <img src="cuantitativo/informe/logo.png" alt="Escudo UNALM" width="95" />
+  <h1>Estudio de Mercado: Champán en Navidad (Perú)</h1>
+  <p><strong>Universidad Nacional Agraria La Molina (UNALM)</strong> · Investigación de Mercados (2026-II)</p>
+</div>
 
-Proyecto del curso de **Investigación de Mercados (2026-II)** de la **Universidad Nacional Agraria La Molina (UNALM)**. El estudio analiza las percepciones, criterios de elección y hábitos de compra de champán o bebidas espumosas para la cena de Nochebuena en la **Zona 8 de Lima** (Surquillo, Barranco, Chorrillos y San Juan de Miraflores), dirigido a anfitriones de **20 a 75 años** de los **NSE B y C**.
+El estudio analiza las percepciones, criterios de elección y hábitos de compra de champán o bebidas espumosas para la cena de Nochebuena en la **Zona 8 de Lima** (Surquillo, Barranco, Chorrillos y San Juan de Miraflores), dirigido a anfitriones de **20 a 75 años** de los **NSE B y C**.
 
 * **Docente:** Mg. Viernes Rosazza
 * **Integrantes:**
@@ -17,7 +21,7 @@ Proyecto del curso de **Investigación de Mercados (2026-II)** de la **Universid
 | Etapa | Estado | Descripción breve |
 | :--- | :--- | :--- |
 | **1. Investigación Cualitativa** | Completada | Trabajo de campo (3 focus groups y 4 entrevistas), transcripciones limpias, análisis de texto en R, informe parcial y presentación final. |
-| **2. Investigación Cuantitativa** | En desarrollo | Encuesta online (n = 279 válidas), base depurada y codificada, libro de códigos, informe en R Markdown con EDA y pruebas estadísticas. Pendiente: presentación final. |
+| **2. Investigación Cuantitativa** | Completada | Encuesta online (n = 279 válidas), base depurada y codificada, libro de códigos, informe en R Markdown/PDF con EDA y pruebas estadísticas, y presentación final (`expo.html`). |
 
 ---
 
@@ -59,7 +63,7 @@ IM_Christmas_Champagne/
     │   ├── preambulo.tex
     │   └── logo.png
     └── presentacion/
-        └── presentacion_cuanti.html
+        └── expo.html
 ```
 
 ---
@@ -80,14 +84,14 @@ Estudio exploratorio realizado en octubre de 2026 (modalidad virtual) con **17 p
   * `Trabajo_parcial_informe.docx`: informe completo de resultados cualitativos.
   * `presentacion/presentacion_chanpagne.html`: presentación interactiva de hallazgos, conclusiones y recomendaciones comerciales.
 
-### 2. Investigación Cuantitativa (`cuantitativo/`) — En desarrollo
+### 2. Investigación Cuantitativa (`cuantitativo/`) — Completada
 
 Etapa orientada a dimensionar y validar estadísticamente los hallazgos cualitativos.
 
 * **Trabajo de campo:** encuesta online autoadministrada en Google Forms ("Estudio de Compra de Champán y Bebidas Espumosas en Nochebuena"), difundida por los integrantes en redes sociales del 24 al 30 de noviembre de 2026. Muestreo no probabilístico por conveniencia y bola de nieve. Instrumento aprobado por la docente.
 * **Datos (`Data/`):** **279 encuestas válidas**. La base depurada, la codificada y el libro de códigos se generan con `analisis/01_depuracion.R`.
 * **Análisis (`informe/informe_cuantitativo.Rmd`):** EDA (calidad de datos, perfil, distribución de ítems Likert, correlaciones y fiabilidad) y pruebas según el tipo de variable: chi-cuadrado o Fisher por Monte Carlo, Kruskal-Wallis con Dunn, Friedman con Wilcoxon pareado, tau-b de Kendall, Q de Cochran con McNemar, con corrección de Holm y tamaños del efecto.
-* **Entregables:** informe en PDF (`informe/`) y presentación (`presentacion/`, pendiente).
+* **Entregables:** informe completo en PDF (`informe/informe_cuantitativo.pdf`) y presentación interactiva final (`presentacion/expo.html`).
 
 ---
 
