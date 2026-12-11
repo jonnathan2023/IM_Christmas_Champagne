@@ -1,7 +1,7 @@
 # =============================================================================
 # 01_depuracion.R
 # Estudio cuantitativo: Champán en Nochebuena (Zona 8 de Lima, NSE B y C)
-# Grupo: Los Galácticos, Investigación de Mercados 2026-II (UNALM)
+# Grupo 2, Investigación de Mercados 2026-II (UNALM)
 #
 # Qué hace este script:
 #   1. Lee la base exportada de Google Forms (no la modifica).

@@ -12,7 +12,7 @@ El estudio analiza las percepciones, criterios de elección y hábitos de compra
   * Jonnathan Jesús Pedraza Laboriano
   * Brian Eduardo Tay Saccaco
   * Leonardo Ccorahua Madera
-* **Grupo:** Los Galácticos
+* **Grupo:** Grupo 2
 
 ---
 
